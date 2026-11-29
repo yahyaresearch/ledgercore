@@ -7,11 +7,14 @@ import type {
   AuditLogRecord,
   BankStatementRow,
   EntrySide,
+  FiscalPeriodRecord,
   JournalEntryRecord,
   JournalLineRecord,
   JournalStatus,
   PeriodStatus,
 } from './types.ts';
+
+const GENESIS_HASH = '0'.repeat(64);
 
 /**
  * Persistence wrapper around SQLite (`node:sqlite`) handling schema migrations,
@@ -19,11 +22,30 @@ import type {
  */
 export class LedgerStorage {
   private readonly db: DatabaseSync;
+  private hasAnchorTable = false;
 
   constructor(dbPath: string = ':memory:') {
     this.db = new DatabaseSync(dbPath);
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.db.exec('PRAGMA busy_timeout = 5000;');
+  }
+
+  public getDatabase(): DatabaseSync {
+    return this.db;
+  }
+
+  private checkAnchorTable(): boolean {
+    if (this.hasAnchorTable) {
+      return true;
+    }
+    const row = this.db
+      .prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'audit_hash_anchor'")
+      .get() as { ok: number } | undefined;
+    if (row?.ok === 1) {
+      this.hasAnchorTable = true;
+      return true;
+    }
+    return false;
   }
 
   public runMigration(sqlFilePath: string): void {
@@ -344,6 +366,60 @@ export class LedgerStorage {
     });
   }
 
+  public listJournalEntries(limit: number = 100): JournalEntryRecord[] {
+    const entryIds = this.db
+      .prepare('SELECT id FROM journal_entries ORDER BY entry_date DESC, created_at DESC LIMIT ?')
+      .all(limit) as { id: string }[];
+
+    const result: JournalEntryRecord[] = [];
+    for (const row of entryIds) {
+      const entry = this.getJournalEntry(row.id);
+      if (entry) {
+        result.push(entry);
+      }
+    }
+    return result;
+  }
+
+  public listFiscalPeriods(): FiscalPeriodRecord[] {
+    const rows = this.db
+      .prepare('SELECT period_key, status, locked_by, locked_at FROM fiscal_periods ORDER BY period_key DESC')
+      .all() as Record<string, unknown>[];
+
+    return rows.map((r) => ({
+      periodKey: String(r.period_key),
+      status: r.status as PeriodStatus,
+      lockedBy: r.locked_by ? String(r.locked_by) : null,
+      lockedAt: r.locked_at ? String(r.locked_at) : null,
+    }));
+  }
+
+  public listAllBankTransactions(): Array<
+    BankStatementRow & { reconciledEntryId: string | null; matchConfidence: number | null; importedAt: string }
+  > {
+    const rows = this.db
+      .prepare(
+        `SELECT id, bank_account_id, txn_date, amount_minor, direction, raw_reference, counterparty,
+                reconciled_entry_id, match_confidence, imported_at
+         FROM bank_transactions
+         ORDER BY txn_date DESC, imported_at DESC`,
+      )
+      .all() as Record<string, unknown>[];
+
+    return rows.map((r) => ({
+      id: String(r.id),
+      bankAccountId: String(r.bank_account_id),
+      txnDate: String(r.txn_date),
+      amountMinor: Number(r.amount_minor),
+      direction: r.direction as 'INFLOW' | 'OUTFLOW',
+      rawReference: String(r.raw_reference),
+      counterparty: String(r.counterparty),
+      reconciledEntryId: r.reconciled_entry_id ? String(r.reconciled_entry_id) : null,
+      matchConfidence: r.match_confidence !== null && r.match_confidence !== undefined ? Number(r.match_confidence) : null,
+      importedAt: String(r.imported_at),
+    }));
+  }
+
   public getAuditTrail(entityType: string, entityId: string): AuditLogRecord[] {
     const rows = this.db
       .prepare(
@@ -367,6 +443,29 @@ export class LedgerStorage {
     }));
   }
 
+  public listAllAuditEvents(limit: number = 500): AuditLogRecord[] {
+    const rows = this.db
+      .prepare(
+        `SELECT seq, event_id, entity_type, entity_id, action, actor_id, payload_json, checksum_sha256, recorded_at
+         FROM ledger_audit_log
+         ORDER BY seq ASC
+         LIMIT ?`,
+      )
+      .all(limit) as Record<string, unknown>[];
+
+    return rows.map((r) => ({
+      seq: Number(r.seq),
+      eventId: String(r.event_id),
+      entityType: String(r.entity_type),
+      entityId: String(r.entity_id),
+      action: String(r.action),
+      actorId: String(r.actor_id),
+      payloadJson: String(r.payload_json),
+      checksumSha256: String(r.checksum_sha256),
+      recordedAt: String(r.recorded_at),
+    }));
+  }
+
   public countAuditEvents(): number {
     const row = this.db.prepare('SELECT COUNT(*) AS cnt FROM ledger_audit_log').get() as { cnt: number };
     return Number(row.cnt);
@@ -374,7 +473,7 @@ export class LedgerStorage {
 
   /**
    * Writes an append-only audit record chained with a SHA-256 payload digest.
-   * Kept internal to storage methods so every state change leaves a verifiable trail.
+   * When `audit_hash_anchor` is present, also extends the cryptographic hash chain.
    */
   public appendAuditEvent(
     entityType: string,
@@ -390,13 +489,31 @@ export class LedgerStorage {
       .update(`${entityType}|${entityId}|${action}|${actorId}|${payloadJson}`)
       .digest('hex');
 
-    this.db
+    const res = this.db
       .prepare(
         `INSERT INTO ledger_audit_log (
            event_id, entity_type, entity_id, action, actor_id, payload_json, checksum_sha256, recorded_at
          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(eventId, entityType, entityId, action, actorId, payloadJson, checksumSha256, recordedAt);
+
+    if (this.checkAnchorTable()) {
+      const seq = Number(res.lastInsertRowid);
+      const prevRow = this.db
+        .prepare('SELECT chain_hash FROM audit_hash_anchor WHERE seq < ? ORDER BY seq DESC LIMIT 1')
+        .get(seq) as { chain_hash: string } | undefined;
+      const prevHash = prevRow ? prevRow.chain_hash : GENESIS_HASH;
+      const chainHash = createHash('sha256')
+        .update(`${prevHash}|${seq}|${eventId}|${checksumSha256}|${recordedAt}`)
+        .digest('hex');
+
+      this.db
+        .prepare(
+          `INSERT INTO audit_hash_anchor (seq, event_id, prev_hash, entry_hash, chain_hash, anchored_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        )
+        .run(seq, eventId, prevHash, checksumSha256, chainHash, recordedAt);
+    }
   }
 }
 
