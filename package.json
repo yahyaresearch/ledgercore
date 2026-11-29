@@ -1,9 +1,11 @@
 {
   "name": "ledgercore",
-  "version": "0.1.0",
-  "description": "Double-entry accounting, GST/VAT tax calculation, and bank reconciliation engine",
+  "version": "0.2.0",
+  "description": "Hexagonal CQRS double-entry accounting, multi-currency FX, accruals, GST/TDS/ITC tax compliance, AR dunning, and bank reconciliation ERP",
   "type": "module",
+  "main": "src/main.ts",
   "scripts": {
+    "start": "node src/main.ts",
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -11,4 +13,3 @@
     "node": ">=24.0.0"
   }
 }
-

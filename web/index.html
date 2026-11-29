@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ledgercore — Swiss Editorial Accounting &amp; Tax ERP</title>
+    <link rel="stylesheet" href="/styles/ledger.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark">LC</div>
+          <div>
+            <div class="brand-name">ledgercore</div>
+            <div class="brand-sub">Hexagonal CQRS ERP</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="statements" type="button">
+            <span class="nav-code">01</span>
+            <span>Statements</span>
+          </button>
+          <button class="nav-item" data-view="journals" type="button">
+            <span class="nav-code">02</span>
+            <span>Journal Builder</span>
+          </button>
+          <button class="nav-item" data-view="tax" type="button">
+            <span class="nav-code">03</span>
+            <span>GST &amp; TDS</span>
+          </button>
+          <button class="nav-item" data-view="reconcile" type="button">
+            <span class="nav-code">04</span>
+            <span>Bank Reconcile</span>
+          </button>
+          <button class="nav-item" data-view="fx-accruals" type="button">
+            <span class="nav-code">05</span>
+            <span>FX &amp; Accruals</span>
+          </button>
+          <button class="nav-item" data-view="dunning-audit" type="button">
+            <span class="nav-code">06</span>
+            <span>Dunning &amp; Audit</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="audit-pill" id="sidebar-audit-pill">
+            <span class="dot"></span>
+            <span>Audit Chain: Checking…</span>
+          </div>
+          <div class="mono-meta" id="sidebar-hash-preview">SHA-256 —</div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">HELVETIA CLOUD SYSTEMS • BASE INR</p>
+            <h1 id="page-title">Financial Statements &amp; Trial Balance</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="badge-invariant" id="top-bs-badge">Balance Sheet: Checking</span>
+            <button class="btn btn-secondary" id="btn-refresh-all" type="button">Refresh Ledger</button>
+          </div>
+        </header>
+
+        <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+        <main class="content-area">
+          <!-- View 01: Financial Statements -->
+          <section class="view-panel active" id="view-statements"></section>
+
+          <!-- View 02: Double-Column Journal Builder -->
+          <section class="view-panel" id="view-journals"></section>
+
+          <!-- View 03: Live GST + TDS Calculator & ITC -->
+          <section class="view-panel" id="view-tax"></section>
+
+          <!-- View 04: Bank CSV Reconciler -->
+          <section class="view-panel" id="view-reconcile"></section>
+
+          <!-- View 05: Multi-Currency FX & Accruals -->
+          <section class="view-panel" id="view-fx-accruals"></section>
+
+          <!-- View 06: AR Dunning & Audit Hash Chain -->
+          <section class="view-panel" id="view-dunning-audit"></section>
+        </main>
+      </div>
+
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button class="mob-item active" data-view="statements" type="button">Statements</button>
+        <button class="mob-item" data-view="journals" type="button">Journals</button>
+        <button class="mob-item" data-view="tax" type="button">Tax</button>
+        <button class="mob-item" data-view="reconcile" type="button">Bank</button>
+        <button class="mob-item" data-view="fx-accruals" type="button">FX</button>
+        <button class="mob-item" data-view="dunning-audit" type="button">Audit</button>
+      </nav>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
