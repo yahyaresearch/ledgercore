@@ -13,6 +13,7 @@ import {
 import { ClosedFiscalPeriodError, LedgerService, LedgerValidationError } from '../ledger.ts';
 import { InProcessCqrsBus } from '../ports/ledger_port.ts';
 import { BankReconciliationEngine, parseBankStatementCsv } from '../reconcile.ts';
+import { handleCrudRoutes } from './crud_routes.ts';
 import type { LedgerStorage } from '../storage.ts';
 import { calculateInvoiceTaxes } from '../tax.ts';
 import type {
@@ -225,6 +226,10 @@ export function createLedgerHttpServer(ctx: LedgerCoreContext): Server {
       if (!pathname.startsWith('/api/')) {
         if (method !== 'GET' && method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed' });
         await serveStaticFile(res, ctx.webRootDir, pathname);
+        return;
+      }
+
+      if (await handleCrudRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson)) {
         return;
       }
 
