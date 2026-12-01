@@ -1,103 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ledgercore — Swiss Editorial Accounting &amp; Tax ERP</title>
-    <link rel="stylesheet" href="/styles/ledger.css" />
-  </head>
-  <body>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Primary navigation">
-        <div class="brand">
-          <div class="brand-mark">LC</div>
-          <div>
-            <div class="brand-name">ledgercore</div>
-            <div class="brand-sub">Hexagonal CQRS ERP</div>
-          </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerCore — Clean Accounting &amp; CRUD Workspace</title>
+  <link rel="stylesheet" href="/styles/ledger.css" />
+</head>
+<body data-app="ledgercore">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M7 8h10M7 12h6M7 16h8"></path>
+        </svg>
+        <div>
+          <h1 class="brand-title">LedgerCore</h1>
+          <p class="brand-subtitle">Simple Accounting, Contacts, Profiles &amp; Templates</p>
         </div>
-
-        <nav class="nav-list">
-          <button class="nav-item active" data-view="statements" type="button">
-            <span class="nav-code">01</span>
-            <span>Statements</span>
-          </button>
-          <button class="nav-item" data-view="journals" type="button">
-            <span class="nav-code">02</span>
-            <span>Journal Builder</span>
-          </button>
-          <button class="nav-item" data-view="tax" type="button">
-            <span class="nav-code">03</span>
-            <span>GST &amp; TDS</span>
-          </button>
-          <button class="nav-item" data-view="reconcile" type="button">
-            <span class="nav-code">04</span>
-            <span>Bank Reconcile</span>
-          </button>
-          <button class="nav-item" data-view="fx-accruals" type="button">
-            <span class="nav-code">05</span>
-            <span>FX &amp; Accruals</span>
-          </button>
-          <button class="nav-item" data-view="dunning-audit" type="button">
-            <span class="nav-code">06</span>
-            <span>Dunning &amp; Audit</span>
-          </button>
-        </nav>
-
-        <div class="sidebar-footer">
-          <div class="audit-pill" id="sidebar-audit-pill">
-            <span class="dot"></span>
-            <span>Audit Chain: Checking…</span>
-          </div>
-          <div class="mono-meta" id="sidebar-hash-preview">SHA-256 —</div>
-        </div>
-      </aside>
-
-      <div class="main-column">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">HELVETIA CLOUD SYSTEMS • BASE INR</p>
-            <h1 id="page-title">Financial Statements &amp; Trial Balance</h1>
-          </div>
-          <div class="topbar-actions">
-            <span class="badge-invariant" id="top-bs-badge">Balance Sheet: Checking</span>
-            <button class="btn btn-secondary" id="btn-refresh-all" type="button">Refresh Ledger</button>
-          </div>
-        </header>
-
-        <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
-
-        <main class="content-area">
-          <!-- View 01: Financial Statements -->
-          <section class="view-panel active" id="view-statements"></section>
-
-          <!-- View 02: Double-Column Journal Builder -->
-          <section class="view-panel" id="view-journals"></section>
-
-          <!-- View 03: Live GST + TDS Calculator & ITC -->
-          <section class="view-panel" id="view-tax"></section>
-
-          <!-- View 04: Bank CSV Reconciler -->
-          <section class="view-panel" id="view-reconcile"></section>
-
-          <!-- View 05: Multi-Currency FX & Accruals -->
-          <section class="view-panel" id="view-fx-accruals"></section>
-
-          <!-- View 06: AR Dunning & Audit Hash Chain -->
-          <section class="view-panel" id="view-dunning-audit"></section>
-        </main>
       </div>
 
-      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-        <button class="mob-item active" data-view="statements" type="button">Statements</button>
-        <button class="mob-item" data-view="journals" type="button">Journals</button>
-        <button class="mob-item" data-view="tax" type="button">Tax</button>
-        <button class="mob-item" data-view="reconcile" type="button">Bank</button>
-        <button class="mob-item" data-view="fx-accruals" type="button">FX</button>
-        <button class="mob-item" data-view="dunning-audit" type="button">Audit</button>
+      <nav class="nav-tabs" aria-label="Primary sections">
+        <button class="nav-tab active" data-entity="accounts" type="button">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10h18M5 6h14M4 14h16M6 18h12"></path>
+          </svg>
+          <span>Accounts</span>
+        </button>
+        <button class="nav-tab" data-entity="journals" type="button">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Journals</span>
+        </button>
+        <button class="nav-tab" data-entity="contacts" type="button">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Contacts</span>
+        </button>
+        <button class="nav-tab" data-entity="profiles" type="button">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l8-4v18"></path>
+            <path d="M19 21V11l-6-4"></path>
+          </svg>
+          <span>Profiles</span>
+        </button>
+        <button class="nav-tab" data-entity="templates" type="button">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Templates</span>
+        </button>
       </nav>
-    </div>
+    </header>
 
-    <script type="module" src="/js/app.js"></script>
-  </body>
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card tone-blue">
+        <div class="kpi-label">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="kpi-value" id="kpi-accounts">0</div>
+      </div>
+      <div class="kpi-card tone-green">
+        <div class="kpi-label">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+          <span>Journals</span>
+        </div>
+        <div class="kpi-value" id="kpi-journals">0</div>
+      </div>
+      <div class="kpi-card tone-blue">
+        <div class="kpi-label">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path></svg>
+          <span>Contacts</span>
+        </div>
+        <div class="kpi-value" id="kpi-contacts">0</div>
+      </div>
+      <div class="kpi-card tone-red">
+        <div class="kpi-label">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>
+          <span>Templates</span>
+        </div>
+        <div class="kpi-value" id="kpi-templates">0</div>
+      </div>
+    </section>
+
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+    <main id="crud-root" class="crud-layout"></main>
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+  </div>
+
+  <script type="module" src="/js/crud_views.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
 </html>
