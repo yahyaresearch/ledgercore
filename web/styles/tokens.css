@@ -1,0 +1,43 @@
+:root {
+  --lc-bg: #f8fafc;
+  --lc-surface: #ffffff;
+  --lc-border: #e2e8f0;
+  --lc-ink: #0f172a;
+  --lc-muted: #475569;
+  --lc-accent: #0b3b2c;
+  --lc-accent-hover: #145a43;
+  --lc-danger: #991b1b;
+  --lc-radius: 8px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-overlay {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--lc-bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius);
+  padding: 24px;
+  color: var(--lc-ink);
+}
+
+.danger-zone {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  border-radius: var(--lc-radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+

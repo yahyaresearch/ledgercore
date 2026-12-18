@@ -1,0 +1,22 @@
+services:
+  ledgercore:
+    build: .
+    container_name: ledgercore
+    ports:
+      - "4173:4173"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4173"
+      LEDGERCORE_DB_PATH: "/app/data/ledgercore.sqlite"
+      DEMO: "0"
+    volumes:
+      - ledgercore_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  ledgercore_data:

@@ -1,104 +1,147 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LedgerCore — Clean Accounting &amp; CRUD Workspace</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LedgerCore — Financial &amp; CRM Workspace</title>
+  <link rel="stylesheet" href="/styles/tokens.css" />
   <link rel="stylesheet" href="/styles/ledger.css" />
+  <link rel="stylesheet" href="/styles/print.css" />
 </head>
-<body data-app="ledgercore">
-  <div class="app-shell">
+
+<body>
+  <div class="app-shell" data-service="ledgercore">
     <header class="topbar">
-      <div class="brand">
-        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-          <path d="M7 8h10M7 12h6M7 16h8"></path>
-        </svg>
-        <div>
-          <h1 class="brand-title">LedgerCore</h1>
-          <p class="brand-subtitle">Simple Accounting, Contacts, Profiles &amp; Templates</p>
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M8 15V9" />
+            <path d="M12 15V7" />
+            <path d="M16 15v-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>LedgerCore</h1>
+          <span class="brand-subtitle">Double-Entry ERP &amp; Revenue Operations</span>
         </div>
       </div>
 
-      <nav class="nav-tabs" aria-label="Primary sections">
-        <button class="nav-tab active" data-entity="accounts" type="button">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10h18M5 6h14M4 14h16M6 18h12"></path>
+      <div class="topbar-status">
+        <div class="live-pill" id="livePulsePill" title="Live API &amp; Audit Chain Status">
+          <svg class="pulse-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <circle class="pulse-ring" cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle class="pulse-dot" cx="12" cy="12" r="4" fill="currentColor" />
           </svg>
-          <span>Accounts</span>
-        </button>
-        <button class="nav-tab" data-entity="journals" type="button">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <span id="liveStatusText">Connected</span>
+        </div>
+
+        <div class="ring-widget" title="Balance Sheet &amp; Cashflow Health">
+          <svg class="progress-ring" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <circle class="ring-track" cx="20" cy="20" r="15" fill="none" stroke-width="4" />
+            <circle class="ring-fill" id="cashflowRingFill" cx="20" cy="20" r="15" fill="none" stroke-width="4"
+              stroke-dasharray="94.25" stroke-dashoffset="94.25" />
           </svg>
-          <span>Journals</span>
-        </button>
-        <button class="nav-tab" data-entity="contacts" type="button">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-          <span>Contacts</span>
-        </button>
-        <button class="nav-tab" data-entity="profiles" type="button">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 21h18"></path>
-            <path d="M5 21V7l8-4v18"></path>
-            <path d="M19 21V11l-6-4"></path>
-          </svg>
-          <span>Profiles</span>
-        </button>
-        <button class="nav-tab" data-entity="templates" type="button">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-          </svg>
-          <span>Templates</span>
-        </button>
-      </nav>
+          <div class="ring-meta">
+            <span class="ring-label">Health</span>
+            <strong id="cashflowRingValue">0%</strong>
+          </div>
+        </div>
+
+        <span id="currentUserBadge" class="badge"></span>
+        <button type="button" class="btn btn-secondary" id="logoutBtn" hidden>Sign Out</button>
+      </div>
     </header>
 
-    <section class="kpi-grid" id="kpi-grid">
-      <div class="kpi-card tone-blue">
-        <div class="kpi-label">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
-          <span>Accounts</span>
-        </div>
-        <div class="kpi-value" id="kpi-accounts">0</div>
-      </div>
-      <div class="kpi-card tone-green">
-        <div class="kpi-label">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
-          <span>Journals</span>
-        </div>
-        <div class="kpi-value" id="kpi-journals">0</div>
-      </div>
-      <div class="kpi-card tone-blue">
-        <div class="kpi-label">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path></svg>
-          <span>Contacts</span>
-        </div>
-        <div class="kpi-value" id="kpi-contacts">0</div>
-      </div>
-      <div class="kpi-card tone-red">
-        <div class="kpi-label">
-          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>
-          <span>Templates</span>
-        </div>
-        <div class="kpi-value" id="kpi-templates">0</div>
-      </div>
-    </section>
+    <nav class="main-nav mobile-bottom-nav" aria-label="Primary sections">
+      <button type="button" class="nav-tab active" data-section="overview">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
+        </svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="customers">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>Customers &amp; Leads</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="quotes">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+        <span>Quotes &amp; Invoices</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="expenses">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
+        <span>Expenses &amp; Bills</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="reports" data-perm="reports">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <span>Reports &amp; Audit</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="budgets" data-perm="journals"><span>Budgets</span></button>
+      <button type="button" class="nav-tab" data-section="assets" data-perm="journals"><span>Assets</span></button>
+      <button type="button" class="nav-tab" data-section="reconcile"
+        data-perm="journals"><span>Reconcile</span></button>
+      <button type="button" class="nav-tab" data-section="fx" data-perm="journals"><span>FX</span></button>
+      <button type="button" class="nav-tab" data-section="accruals" data-perm="journals"><span>Accruals</span></button>
+      <button type="button" class="nav-tab" data-section="sync" data-perm="settings"><span>Sync</span></button>
+      <button type="button" class="nav-tab" data-section="gst" data-perm="reports"><span>GST Returns</span></button>
+      <button type="button" class="nav-tab" data-section="tds" data-perm="reports"><span>TDS</span></button>
+      <button type="button" class="nav-tab" data-section="costcenters" data-perm="journals"><span>Cost
+          Centers</span></button>
+      <button type="button" class="nav-tab" data-section="templates" data-perm="settings"><span>Print
+          Templates</span></button>
+      <button type="button" class="nav-tab" data-section="inventory"
+        data-perm="journals"><span>Inventory</span></button>
+      <button type="button" class="nav-tab" data-section="procurement"
+        data-perm="expenses"><span>Procurement</span></button>
+      <button type="button" class="nav-tab" data-section="payroll" data-perm="expenses"><span>Payroll</span></button>
+      <button type="button" class="nav-tab" data-section="scheduler"
+        data-perm="settings"><span>Automation</span></button>
+      <button type="button" class="nav-tab" data-section="anomalies" data-perm="reports"><span>Anomalies</span></button>
+      <button type="button" class="nav-tab" data-section="settings" data-perm="settings">
+        <span>Settings</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="users" data-perm="users">
+        <span>Users</span>
+      </button>
+      <button type="button" class="nav-tab" data-section="backup" data-perm="backup">
+        <span>Backup</span>
+      </button>
+    </nav>
 
-    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+    <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
-    <main id="crud-root" class="crud-layout"></main>
-    <nav class="mobile-bottom-nav" aria-label="Mobile navigation"></nav>
+    <main class="workspace-main" id="workspaceMain">
+      <div class="loading-state">Loading workspace...</div>
+    </main>
   </div>
 
-  <script type="module" src="/js/crud_views.js"></script>
   <script type="module" src="/js/app.js"></script>
 </body>
+
 </html>

@@ -1,12 +1,14 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLedgerHttpServer, wireCqrsHandlers, type LedgerCoreContext } from './adapters/http_server.ts';
+import { StructuredLogger } from './adapters/logger.ts';
 import { seedDemoDataset } from './adapters/seed_demo.ts';
 import { SqliteExtendedRepo } from './adapters/sqlite_extended_repo.ts';
 import { AccrualEngine } from './domain/accruals.ts';
 import { AuditVerifier } from './domain/audit_verifier.ts';
+import { AuthRbacService } from './domain/auth_rbac.ts';
 import { DunningEngine } from './domain/dunning.ts';
 import { FxEngine } from './domain/fx_engine.ts';
 import { FinancialStatementsEngine } from './domain/statements.ts';
@@ -29,15 +31,51 @@ export interface RunningLedgerApp {
   close: () => Promise<void>;
 }
 
-export function createApplicationContext(dbPath: string = ':memory:', seedDemo: boolean = true): LedgerCoreContext {
+function runOrderedMigrations(storage: LedgerStorage, migrationsDir: string): void {
+  const db = storage.getDatabase();
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    );
+  `);
+
+  const appliedRows = db.prepare('SELECT version FROM schema_migrations').all() as { version: string }[];
+  const applied = new Set(appliedRows.map((r) => r.version));
+
+  const files = readdirSync(migrationsDir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
+
+  for (const file of files) {
+    if (applied.has(file)) {
+      continue;
+    }
+    storage.runMigration(join(migrationsDir, file));
+    db.prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)').run(
+      file,
+      new Date().toISOString(),
+    );
+  }
+}
+
+export function createApplicationContext(
+  dbPath: string = ':memory:',
+  seedDemo: boolean = process.env.DEMO === '1',
+): LedgerCoreContext {
   if (dbPath !== ':memory:') {
     mkdirSync(dirname(dbPath), { recursive: true });
   }
 
   const rootDir = join(import.meta.dirname, '..');
   const storage = new LedgerStorage(dbPath);
-  storage.runMigration(join(rootDir, 'migrations', '001_init.sql'));
-  storage.runMigration(join(rootDir, 'migrations', '002_fx_dunning.sql'));
+  runOrderedMigrations(storage, join(rootDir, 'migrations'));
+
+  const auth = new AuthRbacService(storage.getDatabase());
+  auth.seedPermissionsTable();
+  const logger = new StructuredLogger({
+    filePath: dbPath === ':memory:' ? null : join(dirname(dbPath), 'ledgercore.log'),
+  });
 
   const repo = new SqliteExtendedRepo(storage);
   const ledger = new LedgerService(storage);
@@ -62,6 +100,8 @@ export function createApplicationContext(dbPath: string = ':memory:', seedDemo: 
     dunningEngine,
     statements,
     auditVerifier,
+    auth,
+    logger,
     webRootDir: join(rootDir, 'web'),
   };
 
@@ -75,7 +115,7 @@ export async function startLedgerServer(options: BootstrapOptions = {}): Promise
   const dbPath = options.dbPath ?? process.env.LEDGERCORE_DB_PATH ?? join(import.meta.dirname, '..', 'data', 'ledgercore.sqlite');
   const port = options.port ?? Number(process.env.PORT ?? '4173');
   const host = options.host ?? process.env.HOST ?? '127.0.0.1';
-  const context = createApplicationContext(dbPath, options.seedDemo ?? true);
+  const context = createApplicationContext(dbPath, options.seedDemo ?? process.env.DEMO === '1');
   const server = createLedgerHttpServer(context);
 
   await new Promise<void>((resolve, reject) => {
@@ -110,7 +150,7 @@ const isMainModule =
 
 if (isMainModule) {
   const app = await startLedgerServer();
-  console.log(`ledgercore ERP listening on http://${app.host}:${app.port}`);
+  app.context.logger?.info(`ledgercore ERP listening on http://${app.host}:${app.port}`);
 
   const shutdown = async () => {
     await app.close();

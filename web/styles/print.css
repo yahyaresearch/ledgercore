@@ -1,0 +1,30 @@
+@media print {
+  .topbar, .main-nav, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+  thead {
+    display: table-header-group;
+  }
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}
+
+.print-80mm {
+  width: 80mm;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+

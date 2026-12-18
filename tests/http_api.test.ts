@@ -5,6 +5,7 @@ import { startLedgerServer, type RunningLedgerApp } from '../src/main.ts';
 describe('ledgercore HTTP REST API & static Web UI', () => {
   let app: RunningLedgerApp;
   let baseUrl: string;
+  let adminCookie: string;
 
   before(async () => {
     app = await startLedgerServer({
@@ -14,6 +15,18 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
       seedDemo: true,
     });
     baseUrl = `http://${app.host}:${app.port}`;
+    const setupRes = await fetch(`${baseUrl}/api/setup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        businessName: 'HTTP API Test Org',
+        ownerName: 'Admin',
+        email: 'admin@httpapi.test',
+        password: 'Password123',
+        confirmPassword: 'Password123',
+      }),
+    });
+    adminCookie = (setupRes.headers.get('set-cookie') ?? '').split(';')[0];
   });
 
   after(async () => {
@@ -21,35 +34,35 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
   });
 
   it('serves health, accounts, statements, dunning, and audit verification routes', async () => {
-    const healthRes = await fetch(`${baseUrl}/api/health`);
+    const healthRes = await fetch(`${baseUrl}/api/health`, { headers: { Cookie: adminCookie } });
     assert.equal(healthRes.status, 200);
     const health = (await healthRes.json()) as { status: string; auditValid: boolean; auditEvents: number };
     assert.equal(health.status, 'ok');
     assert.equal(health.auditValid, true);
     assert.ok(health.auditEvents > 10);
 
-    const accRes = await fetch(`${baseUrl}/api/accounts`);
+    const accRes = await fetch(`${baseUrl}/api/accounts`, { headers: { Cookie: adminCookie } });
     assert.equal(accRes.status, 200);
     const { accounts } = (await accRes.json()) as { accounts: Array<{ id: string; code: string }> };
     assert.ok(accounts.length >= 15);
 
-    const pnlRes = await fetch(`${baseUrl}/api/statements/pnl?currency=INR`);
+    const pnlRes = await fetch(`${baseUrl}/api/statements/pnl?currency=INR`, { headers: { Cookie: adminCookie } });
     assert.equal(pnlRes.status, 200);
     const pnl = (await pnlRes.json()) as { totalRevenueMinor: number; netIncomeMinor: number };
     assert.ok(pnl.totalRevenueMinor > 0);
 
-    const bsRes = await fetch(`${baseUrl}/api/statements/balance-sheet?currency=INR`);
+    const bsRes = await fetch(`${baseUrl}/api/statements/balance-sheet?currency=INR`, { headers: { Cookie: adminCookie } });
     assert.equal(bsRes.status, 200);
     const bs = (await bsRes.json()) as { isBalanced: boolean; totalAssetsMinor: number };
     assert.equal(bs.isBalanced, true);
     assert.ok(bs.totalAssetsMinor > 0);
 
-    const dunRes = await fetch(`${baseUrl}/api/dunning?asOfDate=2026-11-29`);
+    const dunRes = await fetch(`${baseUrl}/api/dunning?asOfDate=2026-11-29`, { headers: { Cookie: adminCookie } });
     assert.equal(dunRes.status, 200);
     const dun = (await dunRes.json()) as { cases: Array<{ stage: string }> };
     assert.ok(dun.cases.length >= 1);
 
-    const auditRes = await fetch(`${baseUrl}/api/audit/verify`);
+    const auditRes = await fetch(`${baseUrl}/api/audit/verify`, { headers: { Cookie: adminCookie } });
     assert.equal(auditRes.status, 200);
     const audit = (await auditRes.json()) as { valid: boolean };
     assert.equal(audit.valid, true);
@@ -58,7 +71,7 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
   it('creates accounts, posts and reverses journals, calculates tax, revalues FX, schedules accruals, and reconciles CSV', async () => {
     const bankCreate = await fetch(`${baseUrl}/api/accounts`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({ code: '1088', name: 'E2E Clearing Bank', accountType: 'ASSET', currency: 'INR' }),
     });
     assert.equal(bankCreate.status, 201);
@@ -66,7 +79,7 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
 
     const revCreate = await fetch(`${baseUrl}/api/accounts`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({ code: '4088', name: 'E2E Advisory Revenue', accountType: 'REVENUE', currency: 'INR' }),
     });
     assert.equal(revCreate.status, 201);
@@ -74,7 +87,7 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
 
     const postRes = await fetch(`${baseUrl}/api/journals`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({
         entryDate: '2026-11-20',
         reference: 'UTR-E2E-771',
@@ -91,7 +104,7 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
 
     const recRes = await fetch(`${baseUrl}/api/reconcile/csv`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({
         bankAccountId: clearingBank.id,
         csvText: 'txn_date,amount_minor,direction,raw_reference,counterparty\n2026-11-21,75000,INFLOW,UTR E2E 771,CLIENT LTD',
@@ -103,14 +116,14 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
 
     const revRes = await fetch(`${baseUrl}/api/journals/reverse`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({ entryId: entry.id, reversalDate: '2026-11-22', reason: 'E2E reversal test' }),
     });
     assert.equal(revRes.status, 201);
 
     const taxRes = await fetch(`${baseUrl}/api/tax/calculate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({
         currency: 'INR',
         supplyType: 'INTRA_STATE',
@@ -134,21 +147,21 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
 
     const fxRevalRes = await fetch(`${baseUrl}/api/fx/revalue`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({ asOfDate: '2026-11-29', functionalCurrency: 'INR' }),
     });
     assert.equal(fxRevalRes.status, 200);
 
     const expCreate = await fetch(`${baseUrl}/api/accounts`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({ code: '5088', name: 'E2E Prepaid Expense', accountType: 'EXPENSE', currency: 'INR' }),
     });
     const { account: expAcc } = (await expCreate.json()) as { account: { id: string } };
 
     const schedRes = await fetch(`${baseUrl}/api/accruals/schedule`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({
         scheduleType: 'PREPAID_EXPENSE',
         reference: 'E2E-ACCR-01',

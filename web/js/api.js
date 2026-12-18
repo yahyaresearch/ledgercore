@@ -1,36 +1,34 @@
+import { escapeHtml, formatMoney } from './utils.js';
+
+export { escapeHtml, formatMoney };
+
 export function formatMinor(minor, currency = 'INR') {
-  const value = Number(minor || 0) / 100;
+  return formatMoney(minor, currency);
+}
+
+export async function requestJson(url, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value);
-  } catch {
-    return `${currency} ${value.toFixed(2)}`;
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      signal: controller.signal,
+      ...options,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401) {
+        throw new Error(payload.message || 'Please sign in to continue.');
+      }
+      if (res.status === 403) {
+        throw new Error(payload.message || 'You do not have permission for this action.');
+      }
+      throw new Error(payload.message || payload.error || `Request failed with HTTP ${res.status}`);
+    }
+    return payload;
+  } finally {
+    clearTimeout(timer);
   }
-}
-
-export function escapeHtml(raw) {
-  return String(raw ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-async function requestJson(url, options = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options,
-  });
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload.error || `Request failed with HTTP ${res.status}`);
-  }
-  return payload;
 }
 
 export const api = {
