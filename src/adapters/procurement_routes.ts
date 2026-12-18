@@ -50,6 +50,19 @@ export async function handleProcurementRoutes(
     return true;
   }
 
+  if (method === 'POST' && pathname === '/api/procurement/grn') {
+    const body = await readJsonBody<{ grnNumber: string; poId: string; lines: Array<{ poLineId: string; qtyReceived: number }> }>(req);
+    const grn = svc.receiveGoods({ ...body, receivedBy: currentSession?.user.id ?? 'system' });
+    sendJson(res, 201, { grn });
+    return true;
+  }
+
+  if (method === 'POST' && pathname === '/api/procurement/match') {
+    const body = await readJsonBody<{ poId: string; billedTotalMinor: number }>(req);
+    sendJson(res, 200, svc.threeWayMatch(body.poId, body.billedTotalMinor));
+    return true;
+  }
+
   return false;
 }
 

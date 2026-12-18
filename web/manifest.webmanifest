@@ -1,0 +1,16 @@
+{
+  "name": "LedgerCore ERP",
+  "short_name": "LedgerCore",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d5fb4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+

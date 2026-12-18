@@ -1,0 +1,8 @@
+{
+  "overview": { "title": "Dashboard", "summary": "Live cashflow, receivables, payables, and audit health.", "tips": ["Complete the onboarding checklist to set up your business.", "Use Ctrl+K to jump to any screen."] },
+  "journals": { "title": "Journal Entries", "summary": "Double-entry journals must balance (Debits = Credits).", "tips": ["Posted journals are immutable; use counter-posting to reverse."] },
+  "gst": { "title": "GST Returns", "summary": "GSTR-1 outward supplies, GSTR-3B summary, and GSTR-2B ITC matching.", "tips": ["Verify HSN codes and state codes before marking a period filed."] },
+  "payroll": { "title": "Payroll", "summary": "Monthly pro-rata payroll with editable PF, ESI, and PT statutory rates.", "tips": ["Salary data is restricted to ADMIN and ACCOUNTANT roles."] },
+  "backup": { "title": "Backup & Restore", "summary": "Hot SQLite backup with optional AES-256-GCM password encryption.", "tips": ["Restore automatically backs up the current database first."] }
+}
+

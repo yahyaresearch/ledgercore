@@ -1,62 +1,10 @@
 import assert from 'node:assert/strict';
-import { dirname, resolve } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { startLedgerServer } from '../src/main.ts';
-import { SqliteExtendedRepo } from '../src/adapters/sqlite_extended_repo.ts';
-import { AccrualEngine } from '../src/domain/accruals.ts';
-import { AuditVerifier } from '../src/domain/audit_verifier.ts';
 import { CrmPipelineEngine } from '../src/domain/crm_pipeline.ts';
 import { DunningEngine } from '../src/domain/dunning.ts';
-import { FxEngine } from '../src/domain/fx_engine.ts';
 import { QuotesBillingEngine } from '../src/domain/quotes_billing.ts';
-import { FinancialStatementsEngine } from '../src/domain/statements.ts';
 import { TicketsTasksEngine } from '../src/domain/tickets_tasks.ts';
-import { LedgerService } from '../src/ledger.ts';
-import { BankReconciliationEngine } from '../src/reconcile.ts';
-import { LedgerStorage } from '../src/storage.ts';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const webRootDir = resolve(__dirname, '../web');
-
-function createTestServer() {
-  const storage = new LedgerStorage(':memory:');
-  storage.initialize();
-  const repo = new SqliteExtendedRepo(storage.db);
-  const ledger = new LedgerService(storage);
-  const reconciler = new BankReconciliationEngine(storage);
-  const fxEngine = new FxEngine(repo);
-  const accrualEngine = new AccrualEngine(repo, ledger);
-  const dunningEngine = new DunningEngine(repo, ledger);
-  const statements = new FinancialStatementsEngine(repo);
-  const auditVerifier = new AuditVerifier(repo);
-  const cqrs = wireCqrsHandlers({
-    storage,
-    repo,
-    ledger,
-    reconciler,
-    fxEngine,
-    accrualEngine,
-    dunningEngine,
-    statements,
-    auditVerifier,
-    webRootDir,
-  });
-  const server = createLedgerHttpServer({
-    storage,
-    repo,
-    ledger,
-    reconciler,
-    fxEngine,
-    accrualEngine,
-    dunningEngine,
-    statements,
-    auditVerifier,
-    cqrs,
-    webRootDir,
-  });
-  return { server, storage, ledger };
-}
 
 test('CrmPipelineEngine unit: lead lifecycle, stage transitions, activities, and CSV export', () => {
   const pipeline = new CrmPipelineEngine();

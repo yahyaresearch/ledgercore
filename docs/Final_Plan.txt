@@ -1,0 +1,238 @@
+LEDGERCORE: ONE-GO PROMPT TO REACH 50,000+ LINES
+================================================
+Paste the whole file into Anti-gravity inside ledgercore/. Work ONLY here.
+Stage 0 of the earlier fix prompt is done (tsc 0 errors, 94 tests pass,
+console clean, favicon added). Continue from that state. Current size is
+23,518 lines. Target is 50,000 to 55,000 real lines.
+
+HOW TO WORK (speed rules)
+- Do NOT audit, compare, or re-read old code beyond what each file needs.
+  Do not write reports between waves. Just build.
+- Write many files per tool call. Write each file once. No rewrites.
+- Verify only at the END of each wave: tsc --noEmit, npm test, npm run smoke.
+  If something fails, fix it before starting the next wave.
+- Commit at the end of each wave (git add -A, one clear message).
+- Print nothing but a short line per wave: "Wave X done, +N lines, total M".
+- If you run low on room, stop at a clean file boundary and say which wave
+  and file is next. I will reply "continue".
+
+WHAT COUNTS AS A VALID FILE (important)
+The extra files are optional features, but they must be REAL code:
+- Real logic, real types, real validation. No lorem text, no fake data, no
+  empty stubs, no copy-pasted blocks, no TODO or FIXME.
+- Every new module is reachable: registered route and/or sidebar item and/or
+  CLI command, and loaded in index.html or imported. Nothing orphaned.
+- Every new domain module gets its own test file (small and focused).
+- Integer minor units for money. No floats on amounts.
+- New tables go in new migrations (012 onward) with a matching Supabase
+  file. Add them to the sync hook unless they are device-local.
+- Keep every file under 1,200 lines. Split by clear boundary.
+- Comments: short, human, WHY only. No "This function...". No emojis in code,
+  UI text, docs or tests. Icons are inline SVG only.
+- No default passwords. No external network calls. No new runtime npm
+  dependencies.
+- Core features must never break. Optional modules sit behind their own
+  routes and permissions.
+
+======================================================================
+WAVE 0: LOOK AND LAYOUT FIX (do first, about 1,500 lines of CSS and JS)
+======================================================================
+Problem seen: the whole page is a heavy blue gradient, and the setup form is
+one very long scrolling card cut off at the top. Fix:
+
+BACKGROUND RULES
+- Page background is clean white (#ffffff) everywhere: setup, login, app,
+  portal, print. Text is black (#0b0b0f), secondary text #4b5563.
+- The blue gradient is allowed ONLY as small, soft accents, never the full
+  background:
+  a) Login and setup page: white page with two large, very soft radial glows
+     in opposite corners (top-left and bottom-right), colors #12356b and
+     #1d5fb4 at 6 to 10 percent opacity, fading to transparent by 45 percent.
+  b) App shell: sidebar is white with a 3px gradient bar at its very top
+     (linear-gradient(90deg, #0a1a33, #1d5fb4)) and a faint gradient wash
+     (same colors at 5 percent opacity) in the bottom 180px. The active menu
+     item has a light blue tint (#eaf1fb) and a 3px left accent in #1d5fb4.
+  c) Page header area on dashboard cards: a thin 2px gradient line under the
+     title only. Stat cards stay white with a 1px border.
+- Remove any full-height gradient. No dark panels. No shadows heavier than
+  0 1px 2px rgba(0,0,0,0.06).
+- Primary button #1d5fb4, hover #174d93. Links the same blue.
+
+SETUP WIZARD LAYOUT
+- Center a card, max-width 720px, max-height 92vh, internal scroll only if
+  needed. The page itself must not scroll or cut off the card's top.
+- Make it a 4-step wizard with a step indicator (SVG check icons):
+  1 Business (name, owner, address, GSTIN, PAN)
+  2 Admin account (name, email, password, confirm, strength meter)
+  3 Accounting (currency, fiscal year start month, invoice prefix, default
+    bill format A4 or 80mm, timezone)
+  4 Review and finish.
+  Two-column grid for fields on wide screens, one column on mobile. Back and
+  Next buttons, per-step validation with inline error text, Enter submits the
+  step, focus moves to the first field of each step. No default values for the
+  admin account; business name placeholder only.
+- Login card: same style, 420px wide, centered, with logo area and app name.
+- Same wizard style for the customer portal entry page.
+
+Then verify by running: setup and login look correct at 1366x768 and 390x844.
+
+======================================================================
+WAVE 1: UI DEPTH (target +9,000 lines)
+======================================================================
+Build under web/js/ui/, web/js/views/, web/styles/. All real, all wired.
+1.  Shared UI kit modules: data_table.js (sort, column picker, resize,
+    sticky header, row select, keyboard nav), form_kit.js (field types,
+    validators, masks for GSTIN, PAN, IFSC, phone, money), modal.js,
+    drawer.js, toast.js, confirm.js, dropdown.js, tabs.js, pagination.js,
+    date_range.js, autocomplete.js, tag_input.js, file_drop.js,
+    skeleton.js, empty_state.js, tooltip.js, breadcrumb.js.
+2.  Saved views and filters on every list (stored per user in the database,
+    table saved_views).
+3.  Bulk actions: select rows, then bulk post, void, export, assign, tag.
+4.  Global search (Ctrl+K) across customers, vendors, invoices, bills, items,
+    accounts, journals, employees with ranked results and recent items.
+5.  Notification center (bell icon): overdue invoices, due GST and TDS dates,
+    low stock, sync conflicts, anomaly flags, approval requests. Table
+    notifications, mark read, mute per type.
+6.  Onboarding checklist on dashboard (add accounts, add customer, first
+    invoice, set print template, run backup) with progress ring in SVG.
+7.  In-app help panel per screen (help/*.json content files, searchable).
+8.  Keyboard shortcut map, G-then-key navigation (g i = invoices, etc.).
+9.  Import wizard (customers, vendors, accounts, items, opening balances):
+    upload CSV, column mapping, validation preview, error report CSV, commit
+    in one transaction. src/domain/import_engine.ts and routes and tests.
+10. Customizable dashboard: widget grid (stat, chart, list), show/hide and
+    reorder, saved per user. Widgets: cash position, receivable aging,
+    payable aging, income vs expense, top customers, top vendors, expense by
+    category, GST payable, inventory value, payroll cost, budget burn,
+    anomaly flags, upcoming due dates.
+11. Document timeline component (who did what on an invoice or bill, from the
+    audit log), and a field-level change diff viewer.
+12. Print preview modal with A4 and 80mm toggle for every document type.
+13. Theme and density settings (comfortable, compact), stored per user.
+14. Responsive behavior: sidebar collapse, mobile bottom bar for main
+    screens, tables become cards under 640px.
+
+======================================================================
+WAVE 2: CHARTS AND REPORTS (target +6,500 lines)
+======================================================================
+1.  web/js/charts/: line, bar, stacked bar, donut, sparkline, area,
+    waterfall, heat strip. Pure SVG, no library, tooltips, axes, legends,
+    responsive, export chart as SVG and PNG.
+2.  src/domain/reports/: split into small files. Add the following reports
+    (each with API, screen, CSV and PDF export, filters, drill-down, tests):
+    aging by customer, aging by vendor, customer statement, vendor statement,
+    sales register, purchase register, day book, cash book, bank book, ledger
+    by account group, journal summary, tax ledger, GST sales summary, GST
+    purchase summary, HSN wise summary, TDS payable summary, ITC summary,
+    stock aging, stock movement, reorder report, dead stock, payroll register,
+    PF and ESI summary, expense by category, expense by employee, budget vs
+    actual by month, cost-center P&L, fixed asset schedule, depreciation
+    forecast, cash flow forecast, revenue by customer, revenue by item,
+    gross margin by item, receivable collection efficiency, DSO and DPO,
+    ratio analysis (current, quick, debt to equity, margins).
+3.  Report builder: choose source, columns, filters, grouping, totals, save
+    as named report, run, export. src/domain/report_builder.ts, table
+    saved_reports, whitelist of sources and columns (no raw SQL from client).
+4.  Scheduled report snapshots: save a report result as a dated file inside
+    the app (no email), list and download.
+5.  Comparative periods (this vs last month, quarter, year) on P&L and
+    balance sheet, with variance and percent.
+
+======================================================================
+WAVE 3: ACCOUNTING AND COMPLIANCE DEPTH (target +6,500 lines)
+======================================================================
+Each is a domain module, routes, screen, migration if needed, tests:
+1.  Recurring journals and recurring invoices and bills (templates, next run).
+2.  Credit notes and debit notes for sales and purchases with GST effect.
+3.  Bank rules (auto-categorize bank lines by text pattern, amount range).
+4.  Petty cash book with vouchers and float limits.
+5.  Loans and EMI schedules (reducing balance, flat), interest posting.
+6.  Prepaid expenses and deferred revenue wizards using the accrual engine.
+7.  Opening balance wizard and year-end closing (close P&L to retained
+    earnings, lock year, open next year) with reversal safety.
+8.  Multi-entity: several companies in one install, entity switcher, separate
+    ledgers, consolidated trial balance with elimination entries.
+9.  Inter-branch and inter-company transfers.
+10. E-invoice JSON payload builder (offline, schema-shaped, validation only,
+    no network call) and e-way bill JSON builder with validation.
+11. GSTR-9 annual summary builder and GSTR-2B import enhancements.
+12. Advance tax estimator, TDS due-date calendar, MSME vendor payment
+    deadline tracker, compliance calendar screen.
+13. Approval workflows: multi-level rules (amount thresholds, roles) for
+    bills, expenses, POs, journals; request, approve, reject, comment;
+    table approval_rules and approval_requests.
+14. Credit limits and credit hold on customers, discount and coupon rules,
+    price lists with validity dates.
+15. Projects and time tracking with billable hours, project P&L, invoice from
+    timesheets. Contracts and AMC with renewal reminders.
+16. Expense policies (limits per category and role), mileage claims,
+    per-diem rules.
+17. Tax computation helpers: round-off policies, tax rounding per invoice or
+    per line (setting), reverse charge handling, composition scheme flag.
+
+======================================================================
+WAVE 4: OPERATIONS AND INTEGRATION (target +5,000 lines)
+======================================================================
+1.  Outbound webhooks (events: invoice.posted, payment.received,
+    bill.approved, stock.low) with HMAC SHA-256 signatures, retry with
+    backoff, delivery log. Disabled unless configured.
+2.  API keys for read or write integrations (hashed, scoped by permission,
+    expiry, last used), plus a rate limiter per key.
+3.  OpenAPI 3 spec generated from the route table (src/adapters/openapi.ts),
+    served at /api/openapi.json (auth required), and an in-app API docs
+    screen rendered from it.
+4.  Data retention and archive tools (archive closed periods to a file,
+    restore on demand), data export of everything for a customer (privacy
+    request) and anonymize on request where legally allowed.
+5.  i18n: web/i18n/en.json, hi.json, mr.json, a t() helper, language switch in
+    settings, number and date formatting per locale, Indian digit grouping.
+6.  PWA: manifest.webmanifest, service worker that caches the static shell
+    for offline start, offline banner, install button. Must not cache /api.
+7.  CLI (bin/ledgercore.ts): commands backup, restore, verify-audit-chain,
+    list-users, reset-user (one-time code), migrate, check-health, export-all,
+    import-csv. With tests.
+8.  Health and diagnostics screen: DB size, migration versions, scheduler
+    status, last backup, disk space, log tail (no secrets), version info.
+9.  Email and SMS message templates (text only, stored, previewed, copied to
+    clipboard, merge fields, no sending) for invoice, reminder, receipt,
+    statement. WhatsApp share link builder for invoices and reminders.
+10. Customer and vendor portal upgrades: payment promise form, document
+    download, statement date range, branding from settings.
+11. Electron upgrades: menu bar, silent print to a chosen printer with 80mm
+    paper size, backup on exit prompt, single-instance lock, packaged build
+    config (electron-builder config JSON only, no dependency added).
+
+======================================================================
+WAVE 5: TESTS AND DOCS (target +4,000 lines)
+======================================================================
+1.  One focused test file per new module. Break any large combined test
+    file into one file per module without losing a test.
+2.  Property-style tests for money math (rounding, tax splits, allocation
+    sums equal totals), journal balance, FIFO and average costing, payroll
+    totals, depreciation totals.
+3.  Route permission matrix test generated from the route table: every route
+    x every role, expected allow or deny.
+4.  UI wiring tests: every sidebar item has a route, every route has a view
+    file, every view file is loaded, every data-action has a handler, every
+    i18n key used exists in en.json.
+5.  Browser smoke script extended to click every sidebar item, open one
+    drawer and one modal per screen, create one record per main entity, and
+    check the console is clean. npm run smoke must pass.
+6.  Docs: README.md, ARCHITECTURE.md, docs/USER_GUIDE.md (task based, with
+    month-end and year-end checklists), docs/DEPLOYMENT.md, docs/API.md,
+    docs/SECURITY.md, docs/BACKUP_RESTORE.md, docs/TAX_NOTES.md (states which
+    rates are editable settings and that a professional must verify them),
+    .env.example matching every env var read in code.
+
+======================================================================
+FINISH
+======================================================================
+1.  Run tsc --noEmit, npm test, npm run smoke. All green.
+2.  Count lines with wc -l over src, web, migrations, supabase, tests, bin,
+    scripts, docs. Report the total. If it is under 50,000, add real useful
+    modules from the lists above that were skipped, then recount. Do not
+    pad with duplicate or empty code.
+3.  Final reply: total lines, file count, test count, smoke result, and
+    anything that still fails.
+    

@@ -15,6 +15,13 @@ import {
 import { ClosedFiscalPeriodError, LedgerService, LedgerValidationError } from '../ledger.ts';
 import { InProcessCqrsBus } from '../ports/ledger_port.ts';
 import { BankReconciliationEngine, parseBankStatementCsv } from '../reconcile.ts';
+import { registerApprovalsRoutes } from '../domain/approvals_workflow.ts';
+import { registerImportRoutes } from '../domain/import_engine.ts';
+import { registerLoansRoutes } from '../domain/loans_emi.ts';
+import { registerMultiEntityRoutes } from '../domain/multi_entity.ts';
+import { registerRecurringRoutes } from '../domain/recurring_engine.ts';
+import { registerYearEndRoutes } from '../domain/year_end_close.ts';
+import { handleAccountingDepthRoutes } from './accounting_depth_routes.ts';
 import { handleAnomalyRoutes } from './anomaly_routes.ts';
 import { handleAssetsRoutes } from './assets_routes.ts';
 import { handleAuthRoutes, parseCookieHeader, SESSION_COOKIE_NAME } from './auth_routes.ts';
@@ -26,18 +33,21 @@ import { handleCrmRoutes } from './crm_routes.ts';
 import { handleCrmExtendedRoutes } from './crm_extended_routes.ts';
 import { handleExportRoutes } from './export_routes.ts';
 import { handleFxAccrualRoutes } from './fx_accrual_routes.ts';
+import { handleIntegrationsRoutes } from './integrations_routes.ts';
 import { handleInventoryRoutes } from './inventory_routes.ts';
 import type { StructuredLogger } from './logger.ts';
 import { handlePayrollRoutes } from './payroll_routes.ts';
 import { handlePortalRoutes } from './portal_routes.ts';
 import { handleProcurementRoutes } from './procurement_routes.ts';
 import { handleReconcileExtendedRoutes } from './reconcile_routes.ts';
+import { handleReportBuilderRoutes } from './report_builder_routes.ts';
 import { handleSchedulerRoutes } from './scheduler_routes.ts';
 import { getAppSettings, handleSettingsRoutes } from './settings_routes.ts';
 import { handleSetupRoutes } from './setup_routes.ts';
 import { handleSyncRoutes } from './sync_routes.ts';
 import { handleTaxReturnRoutes } from './tax_return_routes.ts';
 import { handleTemplateRoutes } from './template_routes.ts';
+import { handleUiDepthRoutes } from './ui_depth_routes.ts';
 import type { LedgerStorage } from '../storage.ts';
 import { calculateInvoiceTaxes } from '../tax.ts';
 import type {
@@ -268,7 +278,7 @@ function applySecurityHeaders(req: IncomingMessage, res: ServerResponse): void {
 function resolveResourceGroup(pathname: string): ResourceGroup | null {
   if (pathname.startsWith('/api/crm') || pathname.startsWith('/api/crud/contacts') || pathname.startsWith('/api/portal-tokens')) return 'crm';
   if (pathname.startsWith('/api/crm-ext/expenses') || pathname.startsWith('/api/crm-ext/bills')) return 'expenses';
-  if (pathname.startsWith('/api/statements') || pathname.startsWith('/api/audit') || pathname.startsWith('/api/dunning') || pathname.startsWith('/api/export') || pathname.startsWith('/api/anomalies')) return 'reports';
+  if (pathname.startsWith('/api/statements') || pathname.startsWith('/api/audit') || pathname.startsWith('/api/dunning') || pathname.startsWith('/api/export') || pathname.startsWith('/api/anomalies') || pathname.startsWith('/api/report-center')) return 'reports';
   if (pathname.startsWith('/api/settings') || pathname.startsWith('/api/sync')) return 'settings';
   if (pathname.startsWith('/api/backup')) return 'backup';
   if (pathname.startsWith('/api/auth/users')) return 'users';
@@ -288,6 +298,7 @@ function resolveResourceGroup(pathname: string): ResourceGroup | null {
     pathname.startsWith('/api/tds') ||
     pathname.startsWith('/api/inventory') ||
     pathname.startsWith('/api/procurement') ||
+    pathname.startsWith('/api/depth') ||
     pathname.startsWith('/api/crud')
   ) {
     return 'journals';
@@ -349,7 +360,7 @@ export function createLedgerHttpServer(ctx: LedgerCoreContext): Server {
           ? ctx.auth.authenticateToken(cookies[SESSION_COOKIE_NAME])
           : null;
 
-        if (await handleSetupRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), ctx.auth)) {
+        if (await handleSetupRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), ctx.auth, Boolean(currentSession))) {
           return;
         }
         if (await handleAuthRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.auth, currentSession)) {
@@ -403,6 +414,9 @@ export function createLedgerHttpServer(ctx: LedgerCoreContext): Server {
       if (await handleExportRoutes(req, res, method, pathname, parsedUrl, ctx.storage.getDatabase(), currentSession)) {
         return;
       }
+      if (await handleReportBuilderRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
       if (await handleTemplateRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) {
         return;
       }
@@ -427,6 +441,22 @@ export function createLedgerHttpServer(ctx: LedgerCoreContext): Server {
       if (await handleSyncRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) {
         return;
       }
+      if (await handleUiDepthRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      if (await handleAccountingDepthRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      if (await handleIntegrationsRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      const actorId = currentSession?.user.id ?? 'system';
+      if (await registerImportRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
+      if (await registerRecurringRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) return;
+      if (await registerLoansRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) return;
+      if (await registerApprovalsRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
+      if (await registerYearEndRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
+      if (await registerMultiEntityRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) return;
       if (await handleCrudRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson)) {
         return;
       }

@@ -116,7 +116,7 @@ export async function handleBackupRoutes(
       throw new AuthError(400, 'MISSING_BACKUP', 'dataBase64 is required');
     }
 
-    let uploaded = Buffer.from(raw.dataBase64, 'base64');
+    let uploaded: Buffer = Buffer.from(raw.dataBase64, 'base64');
     if (uploaded.subarray(0, 5).equals(ENC_MAGIC)) {
       if (!raw.password) {
         throw new AuthError(400, 'PASSWORD_REQUIRED', 'Backup is encrypted; password is required');

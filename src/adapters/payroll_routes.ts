@@ -29,6 +29,27 @@ export async function handlePayrollRoutes(
     return true;
   }
 
+  if (method === 'GET' && pathname === '/api/payroll/employees') {
+    const employees = db
+      .prepare('SELECT e.*, s.basic_minor, s.hra_minor, s.special_allowance_minor, s.tds_monthly_minor FROM employees e JOIN salary_structures s ON s.employee_id = e.id ORDER BY e.emp_code ASC')
+      .all();
+    sendJson(res, 200, { employees });
+    return true;
+  }
+
+  if (method === 'GET' && pathname === '/api/payroll/rates') {
+    const rates = db.prepare('SELECT * FROM statutory_rates ORDER BY rate_key ASC').all();
+    sendJson(res, 200, { rates });
+    return true;
+  }
+
+  if (method === 'POST' && pathname === '/api/payroll/rates') {
+    const body = await readJsonBody<{ rateKey: string; rateBps: number; ceilingMinor: number }>(req);
+    svc.updateStatutoryRate(body.rateKey, body.rateBps, body.ceilingMinor);
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+
   if (method === 'POST' && pathname === '/api/payroll/employees') {
     const body = await readJsonBody<{
       empCode: string;

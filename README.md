@@ -1,36 +1,22 @@
-# ledgercore
+# LedgerCore
 
-Production-structured **Hexagonal (Ports & Adapters) + CQRS Accounting & Tax ERP** built on Node 24 native erasable TypeScript, zero runtime `node_modules`, transactional `node:sqlite`, and a responsive Swiss Editorial Fintech web + Electron desktop interface.
+Production-ready **Hexagonal (Ports & Adapters) + CQRS Double-Entry Accounting, Tax Compliance, Inventory, Procurement, Payroll & CRM ERP** built on Node.js 24 native erasable TypeScript, zero runtime `npm` dependencies, transactional `node:sqlite`, and a responsive web + Electron desktop interface.
 
-## Architecture Overview
+## Key Modules
+- **Core Ledger & Statements**: Chart of Accounts, balanced double-entry journals, counter-posting reversals, fiscal period locks, Trial Balance, P&L, Balance Sheet, Cash Flow, and SHA-256 audit hash-chain verifier.
+- **Security & Setup**: First-run Setup Wizard (no default credentials), scrypt password hashing, HttpOnly `SameSite=Strict` sessions, 4-role RBAC (`ADMIN`, `ACCOUNTANT`, `SALES`, `VIEWER`), login lockout, encrypted AES-256-GCM backup/restore, and Settings Danger Zone.
+- **Sales, CRM & Portal**: Leads pipeline, quotes, tax invoices, receipts, recurring subscriptions, tickets/tasks, and token-scoped read-only Customer/Vendor Portal (`web/portal.html`).
+- **Purchases, Inventory & Payroll**: Multi-warehouse FIFO/Weighted-Avg inventory & COGS, Purchase Orders, partial GRNs, 3-way match, editable statutory PF/ESI/PT payroll runs with payslip PDFs, and in-process Scheduler.
+- **India Tax & Compliance**: GSTR-1/3B JSON/CSV/PDF, GSTR-2B ITC reconciliation, TDS 26Q/16A, Cost Centers, Budgets & 12-month Cashflow Forecast, Fixed Assets (SLM/WDV), Bank Reconciliation, FX Revaluation, and Accruals.
+- **Offline-First Sync & Print**: Works 100% offline with SQLite; optional Supabase REST sync via `sync_outbox`. Built-in A4 & 80mm thermal PDF/HTML template editor.
 
-- **Migrations (`migrations/`, `supabase/migrations/`)**:
-  - `001_init.sql`: Core chart of accounts, fiscal periods, double-entry journals, bank transactions, and append-only audit log.
-  - `002_fx_dunning.sql`: Multi-currency FX rates, accrual schedules/periods, tax invoices, ITC credits, AR dunning cases, and cryptographic `audit_hash_anchor`.
-  - `supabase/migrations/202611290001_supabase_init.sql`: Production PostgreSQL/Supabase schema with `UUID`, `BIGINT`, `JSONB`, triggers, immutability guards, and `RLS` isolation policies.
-- **Ports (`src/ports/ledger_port.ts`)**: Repository interfaces, statement query port, audit anchor port, and `InProcessCqrsBus`.
-- **Domain Engines (`src/domain/`)**:
-  - `fx_engine.ts`: Direct/inverse lookup, BFS cross-currency triangulation, realized FX gain/loss, and unrealized revaluation posting.
-  - `accruals.ts`: Prepaid expense & deferred revenue amortization (`STRAIGHT_LINE` / `DAILY_PRO_RATA`) and period runner.
-  - `tax_compliance.ts`: GST CGST/SGST/IGST splits, Section 17(5) ITC eligibility, Credit/Debit notes, TDS withholding slabs (incl. 206AA), and HSN summary aggregation.
-  - `dunning.ts`: AR invoice aging (`0-30`, `31-60`, `61-90`, `90+`), compound late-fee accrual, and monotonic escalation state machine.
-  - `statements.ts`: Trial Balance, Profit & Loss, Balance Sheet (`Assets === Liabilities + Equity` invariant), and Indirect Cash Flow rollup.
-  - `audit_verifier.ts`: SHA-256 payload and hash-chain integrity verifier.
-- **Adapters & UI (`src/adapters/`, `web/`, `electron/`)**:
-  - `sqlite_extended_repo.ts`, `seed_demo.ts`, `http_server.ts`, `src/main.ts`
-  - Responsive Swiss Editorial web app (`web/index.html`, `web/styles/ledger.css`, `web/js/*`)
-  - Electron desktop wrapper (`electron/main.cjs`, `electron/preload.cjs`)
+## Migrations
+- SQLite (`migrations/001`–`011`) auto-applied in order via `schema_migrations`.
+- Matching PostgreSQL/Supabase migrations in `supabase/migrations/` with RLS policies.
 
-## Running the Server & Tests
-
+## Commands
 ```bash
-npm start
-npm test
-```
-
-## Containerized Run
-
-```bash
-docker build -t ledgercore-erp .
-docker run --rm -p 4173:4173 ledgercore-erp
+npm start      # Start HTTP server (default http://127.0.0.1:4173)
+npm test       # Typecheck (tsc --noEmit) + full unit/E2E test suite
+npm run smoke  # Headless browser UI smoke test across all 27 screens
 ```

@@ -33,6 +33,13 @@ export async function handleSchedulerRoutes(
     return true;
   }
 
+  if (method === 'POST' && pathname.startsWith('/api/scheduler/jobs/') && pathname.endsWith('/toggle')) {
+    const jobKey = decodeURIComponent(pathname.slice('/api/scheduler/jobs/'.length, -'/toggle'.length));
+    db.prepare('UPDATE scheduled_jobs SET enabled = CASE WHEN enabled = 1 THEN 0 ELSE 1 END WHERE job_key = ?').run(jobKey);
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+
   return false;
 }
 

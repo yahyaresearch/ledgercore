@@ -1,147 +1,71 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LedgerCore — Financial &amp; CRM Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/styles/tokens.css" />
-  <link rel="stylesheet" href="/styles/ledger.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
   <link rel="stylesheet" href="/styles/print.css" />
 </head>
-
 <body>
-  <div class="app-shell" data-service="ledgercore">
-    <header class="topbar">
-      <div class="topbar-brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <path d="M8 15V9" />
-            <path d="M12 15V7" />
-            <path d="M16 15v-4" />
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>LedgerCore</h1>
-          <span class="brand-subtitle">Double-Entry ERP &amp; Revenue Operations</span>
+  <div class="app-layout" data-service="ledgercore">
+    <aside class="sidebar" id="appSidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="M8 15V9" />
+          <path d="M12 15V7" />
+          <path d="M16 15v-4" />
+        </svg>
+        <div class="sidebar-brand-text">
+          <strong id="sidebarBizName">LedgerCore</strong>
+          <span>Double-Entry ERP</span>
         </div>
       </div>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+    </aside>
 
-      <div class="topbar-status">
-        <div class="live-pill" id="livePulsePill" title="Live API &amp; Audit Chain Status">
-          <svg class="pulse-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <circle class="pulse-ring" cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
-            <circle class="pulse-dot" cx="12" cy="12" r="4" fill="currentColor" />
-          </svg>
-          <span id="liveStatusText">Connected</span>
-        </div>
-
-        <div class="ring-widget" title="Balance Sheet &amp; Cashflow Health">
-          <svg class="progress-ring" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
-            <circle class="ring-track" cx="20" cy="20" r="15" fill="none" stroke-width="4" />
-            <circle class="ring-fill" id="cashflowRingFill" cx="20" cy="20" r="15" fill="none" stroke-width="4"
-              stroke-dasharray="94.25" stroke-dashoffset="94.25" />
-          </svg>
-          <div class="ring-meta">
-            <span class="ring-label">Health</span>
-            <strong id="cashflowRingValue">0%</strong>
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-icon sidebar-toggle" id="sidebarToggleBtn" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <strong id="pageTitle">Dashboard</strong>
+            <span class="muted" id="breadcrumb">CORE LEDGER / Dashboard</span>
           </div>
         </div>
 
-        <span id="currentUserBadge" class="badge"></span>
-        <button type="button" class="btn btn-secondary" id="logoutBtn" hidden>Sign Out</button>
-      </div>
-    </header>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-secondary" id="openCmdPaletteBtn" title="Search (Ctrl+K)">Search (Ctrl+K)</button>
+          <span class="badge" id="syncStatusPill">Local only</span>
+          <div class="badge" id="livePulsePill" title="Live API &amp; Audit Chain Status">
+            <span id="liveStatusText">Connected</span>
+          </div>
+          <span class="badge" title="Health"><strong id="cashflowRingValue">0%</strong></span>
+          <span id="currentUserBadge" class="badge"></span>
+          <button type="button" class="btn btn-secondary" id="logoutBtn" hidden>Sign Out</button>
+        </div>
+      </header>
 
-    <nav class="main-nav mobile-bottom-nav" aria-label="Primary sections">
-      <button type="button" class="nav-tab active" data-section="overview">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="9" rx="1" />
-          <rect x="14" y="3" width="7" height="5" rx="1" />
-          <rect x="14" y="12" width="7" height="9" rx="1" />
-          <rect x="3" y="16" width="7" height="5" rx="1" />
-        </svg>
-        <span>Overview</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="customers">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-        <span>Customers &amp; Leads</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="quotes">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-        </svg>
-        <span>Quotes &amp; Invoices</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="expenses">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="5" width="20" height="14" rx="2" />
-          <line x1="2" y1="10" x2="22" y2="10" />
-        </svg>
-        <span>Expenses &amp; Bills</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="reports" data-perm="reports">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          <path d="m9 12 2 2 4-4" />
-        </svg>
-        <span>Reports &amp; Audit</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="budgets" data-perm="journals"><span>Budgets</span></button>
-      <button type="button" class="nav-tab" data-section="assets" data-perm="journals"><span>Assets</span></button>
-      <button type="button" class="nav-tab" data-section="reconcile"
-        data-perm="journals"><span>Reconcile</span></button>
-      <button type="button" class="nav-tab" data-section="fx" data-perm="journals"><span>FX</span></button>
-      <button type="button" class="nav-tab" data-section="accruals" data-perm="journals"><span>Accruals</span></button>
-      <button type="button" class="nav-tab" data-section="sync" data-perm="settings"><span>Sync</span></button>
-      <button type="button" class="nav-tab" data-section="gst" data-perm="reports"><span>GST Returns</span></button>
-      <button type="button" class="nav-tab" data-section="tds" data-perm="reports"><span>TDS</span></button>
-      <button type="button" class="nav-tab" data-section="costcenters" data-perm="journals"><span>Cost
-          Centers</span></button>
-      <button type="button" class="nav-tab" data-section="templates" data-perm="settings"><span>Print
-          Templates</span></button>
-      <button type="button" class="nav-tab" data-section="inventory"
-        data-perm="journals"><span>Inventory</span></button>
-      <button type="button" class="nav-tab" data-section="procurement"
-        data-perm="expenses"><span>Procurement</span></button>
-      <button type="button" class="nav-tab" data-section="payroll" data-perm="expenses"><span>Payroll</span></button>
-      <button type="button" class="nav-tab" data-section="scheduler"
-        data-perm="settings"><span>Automation</span></button>
-      <button type="button" class="nav-tab" data-section="anomalies" data-perm="reports"><span>Anomalies</span></button>
-      <button type="button" class="nav-tab" data-section="settings" data-perm="settings">
-        <span>Settings</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="users" data-perm="users">
-        <span>Users</span>
-      </button>
-      <button type="button" class="nav-tab" data-section="backup" data-perm="backup">
-        <span>Backup</span>
-      </button>
-    </nav>
+      <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
-    <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
-
-    <main class="workspace-main" id="workspaceMain">
-      <div class="loading-state">Loading workspace...</div>
-    </main>
+      <main class="workspace-main" id="workspaceMain">
+        <div class="loading-state">Loading workspace...</div>
+      </main>
+    </div>
   </div>
 
   <script type="module" src="/js/app.js"></script>
 </body>
-
 </html>

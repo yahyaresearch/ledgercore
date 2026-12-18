@@ -1,3 +1,5 @@
+import { renderExportButtons } from './export_buttons.js';
+
 export function openPrintableReceiptModal(receipt) {
   if (!receipt) return;
   const existing = document.getElementById('receipt-print-modal');
@@ -23,6 +25,7 @@ export function openPrintableReceiptModal(receipt) {
         ${receipt.notes ? `<p><strong>Notes:</strong> ${receipt.notes}</p>` : ''}
       </div>
       <div class="modal-footer">
+        ${renderExportButtons('journals')}
         <button id="print-receipt-btn" class="btn-primary" type="button">Print Receipt</button>
       </div>
     </div>

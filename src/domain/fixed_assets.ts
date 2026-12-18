@@ -192,7 +192,7 @@ export class FixedAssetsEngine {
       if (wdvAnnualRatePct === undefined) {
         // Default double-declining style annual rate: 200% / usefulLifeYears, capped at 95%
         const years = input.usefulLifeMonths / 12;
-        wdvAnnualRatePct = Math.min(95, roundHalfEven((2 / years) * 100, 2));
+        wdvAnnualRatePct = Math.min(95, roundHalfEven((2 / years) * 100));
       }
       if (wdvAnnualRatePct <= 0 || wdvAnnualRatePct >= 100) {
         throw new Error('wdvAnnualRatePct must be between 0 and 100 (exclusive)');

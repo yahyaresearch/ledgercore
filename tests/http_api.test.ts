@@ -183,7 +183,7 @@ describe('ledgercore HTTP REST API & static Web UI', () => {
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
     assert.match(html, /ledgercore/);
-    assert.match(html, /mobile-bottom-nav/);
+    assert.match(html, /sidebarNav/);
 
     const cssRes = await fetch(`${baseUrl}/styles/ledger.css`);
     assert.equal(cssRes.status, 200);

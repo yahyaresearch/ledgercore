@@ -13,6 +13,7 @@ export async function handleSetupRoutes(
   sendJson: (r: ServerResponse, status: number, payload: unknown) => void,
   db: DatabaseSync,
   auth: AuthRbacService,
+  isAuthenticated: boolean = false,
 ): Promise<boolean> {
   if (method === 'GET' && pathname === '/api/setup/status') {
     const userCount = auth.countUsers();
@@ -20,7 +21,7 @@ export async function handleSetupRoutes(
       .prepare('SELECT setup_completed FROM app_settings WHERE id = 1')
       .get() as { setup_completed: number } | undefined;
     const setupRequired = userCount === 0 && (!row || Number(row.setup_completed) !== 1);
-    sendJson(res, 200, { setupRequired });
+    sendJson(res, 200, { setupRequired, authenticated: isAuthenticated });
     return true;
   }
 
@@ -42,9 +43,12 @@ export async function handleSetupRoutes(
       password: string;
       confirmPassword: string;
       gstin?: string;
+      pan?: string;
+      address?: string;
       baseCurrency?: string;
       fiscalYearStartMonth?: number;
       invoicePrefix?: string;
+      defaultBillFormat?: string;
     }>(raw, {
       businessName: { type: 'string', required: true, minLength: 2, maxLength: 140 },
       ownerName: { type: 'string', required: true, minLength: 2, maxLength: 120 },
@@ -52,9 +56,12 @@ export async function handleSetupRoutes(
       password: { type: 'string', required: true, minLength: 8, maxLength: 200 },
       confirmPassword: { type: 'string', required: true, minLength: 8, maxLength: 200 },
       gstin: { type: 'gstin', required: false },
+      pan: { type: 'string', required: false, maxLength: 16 },
+      address: { type: 'string', required: false, maxLength: 300 },
       baseCurrency: { type: 'string', required: false, minLength: 3, maxLength: 3 },
       fiscalYearStartMonth: { type: 'integer', required: false, min: 1, max: 12 },
       invoicePrefix: { type: 'string', required: false, minLength: 1, maxLength: 16 },
+      defaultBillFormat: { type: 'string', required: false, maxLength: 8 },
     });
 
     if (body.password !== body.confirmPassword) {

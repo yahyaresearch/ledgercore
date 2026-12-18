@@ -4,7 +4,16 @@ export function renderLoginScreen(container, { api, onSuccess }) {
   container.innerHTML = `
     <div class="auth-overlay">
       <div class="auth-card">
-        <h2>Sign In to LedgerCore</h2>
+        <div class="auth-brand">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1d5fb4" stroke-width="1.75" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M8 15V9" /><path d="M12 15V7" /><path d="M16 15v-4" />
+          </svg>
+          <div>
+            <h2 style="margin:0;">LedgerCore</h2>
+            <p class="muted" style="margin:0;">Sign in to your accounting workspace</p>
+          </div>
+        </div>
         <form id="loginForm" class="stack-form">
           <label>Email <input type="email" name="email" required /></label>
           <label>Password <input type="password" name="password" required /></label>

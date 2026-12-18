@@ -7,12 +7,17 @@ import { renderAnomalyPanel } from './anomaly_views.js';
 import { renderBudgetsPanel } from './budget_views.js';
 import { initCommandPalette } from './command_palette.js';
 import { renderCostCentersPanel } from './costcenter_views.js';
+import { renderRecurringBillingView } from './crm_extended_views.js';
+import { renderTicketsTasksView } from './crm_views.js';
+import { renderCrudWorkspace } from './crud_views.js';
 import { renderFxPanel } from './fx_views.js';
 import { renderGstPanel } from './gst_views.js';
 import { renderInventoryPanel } from './inventory_views.js';
 import { renderPayrollPanel } from './payroll_views.js';
 import { renderProcurementPanel } from './procurement_views.js';
 import { renderReconcilePanel } from './reconcile_views.js';
+import { openPrintableReceiptModal } from './reports_print.js';
+import { APP_ROUTES, ROUTE_GROUPS } from './routes.js';
 import { renderSchedulerPanel } from './scheduler_views.js';
 import { renderSettingsPanel } from './settings_views.js';
 import { renderSetupWizard } from './setup_wizard.js';
@@ -20,6 +25,20 @@ import { renderSyncPanel } from './sync_views.js';
 import { renderTdsPanel } from './tds_views.js';
 import { renderTemplateEditorPanel } from './template_editor.js';
 import { escapeHtml, formatMoney } from './utils.js';
+import { renderJournalsView } from './views.js';
+import { renderDataTable } from './ui/data_table.js';
+import { renderFormField, validateFormFields } from './ui/form_kit.js';
+import { openConfirm, openDrawer, openModal } from './ui/modal.js';
+import { renderSkeleton, renderTabs } from './ui/widgets.js';
+import { renderDocumentTimeline } from './views/document_timeline.js';
+import { renderHelpDrawerContent } from './views/help_panel.js';
+import { renderImportWizardPanel } from './views/import_wizard.js';
+import { renderNotificationsPanel } from './views/notifications_center.js';
+import { renderOnboardingChecklist } from './views/onboarding_checklist.js';
+import { renderReportCenterPanel } from './views/report_center.js';
+import { renderAccountingDepthPanel } from './views/accounting_depth_views.js';
+import { renderIntegrationsPanel } from './views/integrations_views.js';
+import { loadLocale } from './i18n.js';
 
 const state = {
   section: 'overview',
@@ -47,14 +66,7 @@ function showToast(message, type = 'success') {
 
 function updateProgressRing(percent) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-  const fill = document.getElementById('cashflowRingFill');
   const label = document.getElementById('cashflowRingValue');
-  if (fill) {
-    const offset = RING_CIRCUMFERENCE - (clamped / 100) * RING_CIRCUMFERENCE;
-    fill.style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(2)}`;
-    fill.style.strokeDashoffset = `${offset.toFixed(2)}`;
-    fill.style.stroke = clamped >= 70 ? '#0b3b2c' : clamped >= 40 ? '#0f294a' : '#5c161e';
-  }
   if (label) {
     label.textContent = `${clamped}%`;
   }
@@ -447,16 +459,39 @@ async function renderSection() {
 
   try {
     if (state.section === 'overview') await renderOverview(main);
+    else if (state.section === 'journals') {
+      const [accRes, jRes] = await Promise.all([apiFetch('/api/accounts'), apiFetch('/api/journals?limit=50')]);
+      main.innerHTML = renderJournalsView({ accounts: accRes.accounts ?? [], journals: jRes.entries ?? [] });
+    }
+    else if (state.section === 'import') await renderImportWizardPanel(main, { api: apiFetch, toast: showToast });
+    else if (state.section === 'notifications') await renderNotificationsPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'customers') await renderCustomers(main);
     else if (state.section === 'quotes') await renderQuotes(main);
+    else if (state.section === 'subscriptions') {
+      const data = await apiFetch('/api/crm-ext/subscriptions');
+      renderRecurringBillingView(main, { subscriptions: data.subscriptions ?? [], subscriptionMetrics: data.metrics ?? {} }, {
+        onCreateSub: async (body) => { await apiFetch('/api/crm-ext/subscriptions', { method: 'POST', body: JSON.stringify(body) }); await renderSection(); },
+        onRunBilling: async () => { await apiFetch('/api/crm-ext/subscriptions/run-due', { method: 'POST', body: '{}' }); await renderSection(); },
+      });
+    }
+    else if (state.section === 'tickets') {
+      const [ticketsRes, tasksRes] = await Promise.all([apiFetch('/api/crm/tickets'), apiFetch('/api/crm/tasks')]);
+      renderTicketsTasksView(main, { tickets: ticketsRes.tickets ?? [], tasks: tasksRes.tasks ?? [] }, {
+        onCreateTicket: async (body) => { await apiFetch('/api/crm/tickets', { method: 'POST', body: JSON.stringify(body) }); await renderSection(); },
+        onCreateTask: async (body) => { await apiFetch('/api/crm/tasks', { method: 'POST', body: JSON.stringify(body) }); await renderSection(); },
+      });
+    }
     else if (state.section === 'expenses') await renderExpenses(main);
     else if (state.section === 'reports') await renderReports(main);
+    else if (state.section === 'report-center') await renderReportCenterPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'budgets') await renderBudgetsPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'assets') await renderAssetsPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'reconcile') await renderReconcilePanel(main, { api: apiFetch });
     else if (state.section === 'fx') await renderFxPanel(main, { api: apiFetch });
     else if (state.section === 'accruals') await renderAccrualsPanel(main, { api: apiFetch });
+    else if (state.section === 'depth') await renderAccountingDepthPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'sync') await renderSyncPanel(main, { api: apiFetch, toast: showToast });
+    else if (state.section === 'integrations') await renderIntegrationsPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'gst') await renderGstPanel(main, { api: apiFetch, toast: showToast });
     else if (state.section === 'tds') await renderTdsPanel(main, { api: apiFetch });
     else if (state.section === 'costcenters') await renderCostCentersPanel(main, { api: apiFetch, toast: showToast });
@@ -476,6 +511,23 @@ async function renderSection() {
       await renderUsersPanel(main, { api: apiFetch, toast: showToast });
     } else if (state.section === 'backup') {
       await renderBackupPanel(main, { api: apiFetch, toast: showToast });
+    } else if (state.section === 'crud') {
+      const entityKey = 'accounts';
+      const data = await apiFetch(`/api/crud/${entityKey}`);
+      renderCrudWorkspace(main, entityKey, data.items ?? data.accounts ?? [], null, {
+        onSelectEntity: async (nextKey) => {
+          const d = await apiFetch(`/api/crud/${nextKey}`);
+          renderCrudWorkspace(main, nextKey, d.items ?? [], null, {});
+        },
+        onSubmit: async (k, payload) => {
+          await apiFetch(`/api/crud/${k}`, { method: 'POST', body: JSON.stringify(payload) });
+          await renderSection();
+        },
+        onDelete: async (k, id) => {
+          await apiFetch(`/api/crud/${k}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await renderSection();
+        },
+      });
     } else {
       main.innerHTML = `<div class="empty-state">Page not found: ${escapeHtml(state.section)}</div>`;
     }
@@ -486,16 +538,66 @@ async function renderSection() {
 
 function setActiveTab(section) {
   document.querySelectorAll('.nav-tab').forEach((b) => {
-    b.classList.toggle('active', b.getAttribute('data-section') === section);
+    const active = b.getAttribute('data-section') === section;
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  const route = APP_ROUTES.find((r) => r.path === section);
+  const titleEl = document.getElementById('pageTitle');
+  const bcEl = document.getElementById('breadcrumb');
+  if (titleEl) titleEl.textContent = route ? route.title : 'Not Found';
+  if (bcEl) bcEl.textContent = route ? `${route.group} / ${route.title}` : `LedgerCore / ${section}`;
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebarNav');
+  if (!nav) return;
+  const collapsed = JSON.parse(localStorage.getItem('lc_collapsed_groups') || '{}');
+  nav.innerHTML = ROUTE_GROUPS.map((group) => {
+    const items = APP_ROUTES.filter((r) => {
+      if (r.group !== group) return false;
+      if (r.perm && state.permissions && !state.permissions[r.perm]?.read) return false;
+      return true;
+    });
+    if (items.length === 0) return '';
+    const isCollapsed = Boolean(collapsed[group]);
+    return `
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn" data-group="${escapeHtml(group)}">
+          <span>${escapeHtml(group)}</span>
+          <span>${isCollapsed ? '+' : '-'}</span>
+        </button>
+        <div class="nav-group-items" ${isCollapsed ? 'hidden' : ''}>
+          ${items.map((r) => `<button type="button" class="nav-tab" data-section="${escapeHtml(r.path)}"><span>${escapeHtml(r.title)}</span></button>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  nav.querySelectorAll('.nav-group-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const grp = btn.getAttribute('data-group');
+      const itemsEl = btn.nextElementSibling;
+      if (!grp || !itemsEl) return;
+      const nextHidden = !itemsEl.hidden;
+      itemsEl.hidden = nextHidden;
+      collapsed[grp] = nextHidden;
+      localStorage.setItem('lc_collapsed_groups', JSON.stringify(collapsed));
+    });
+  });
+
+  document.getElementById('sidebarToggleBtn')?.addEventListener('click', () => {
+    document.getElementById('appSidebar')?.classList.toggle('open');
   });
 }
 
 function initNavigation() {
+  renderSidebar();
   const initial = window.location.hash.replace(/^#\/?/, '').trim();
   if (initial) {
     state.section = initial;
-    setActiveTab(initial);
   }
+  setActiveTab(state.section);
 
   window.addEventListener('hashchange', () => {
     const next = window.location.hash.replace(/^#\/?/, '').trim() || 'overview';
@@ -506,15 +608,16 @@ function initNavigation() {
     }
   });
 
-  document.querySelectorAll('.nav-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-section');
-      if (!target || target === state.section) return;
-      state.section = target;
-      window.location.hash = `#${target}`;
-      setActiveTab(target);
-      renderSection();
-    });
+  document.getElementById('sidebarNav')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.nav-tab[data-section]');
+    if (!btn) return;
+    const target = btn.getAttribute('data-section');
+    if (!target || target === state.section) return;
+    state.section = target;
+    window.location.hash = `#/${target}`;
+    setActiveTab(target);
+    document.getElementById('appSidebar')?.classList.remove('open');
+    void renderSection();
   });
 }
 
@@ -527,6 +630,14 @@ async function bootstrap() {
         api: apiFetch,
         toast: showToast,
         onComplete: () => bootstrap(),
+      });
+      return;
+    }
+
+    if (setup.authenticated === false) {
+      renderLoginScreen(main, {
+        api: apiFetch,
+        onSuccess: () => bootstrap(),
       });
       return;
     }
@@ -566,7 +677,14 @@ async function bootstrap() {
     });
 
     initNavigation();
-    initCommandPalette({ onNavigate: (sec) => { state.section = sec; void renderSection(); } });
+    initCommandPalette({
+      onNavigate: (sec) => {
+        state.section = sec;
+        window.location.hash = `#/${sec}`;
+        setActiveTab(sec);
+        void renderSection();
+      },
+    });
     await refreshHeaderStatus();
     await renderSection();
   } catch (err) {

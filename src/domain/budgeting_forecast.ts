@@ -491,7 +491,7 @@ export class BudgetingForecastEngine {
   ): VarianceAlert | null {
     const consumed = allocation.actualMinor + allocation.encumberedMinor;
     const allocated = allocation.allocatedMinor;
-    const utilizationPct = allocated === 0 ? (consumed > 0 ? 100 : 0) : roundHalfEven((consumed / allocated) * 100, 2);
+    const utilizationPct = allocated === 0 ? (consumed > 0 ? 100 : 0) : roundHalfEven((consumed / allocated) * 100);
 
     let severity: AlertSeverity | null = null;
     if (consumed > allocated) {
@@ -613,7 +613,7 @@ export class BudgetingForecastEngine {
           ? consumed > 0
             ? 100
             : 0
-          : roundHalfEven((consumed / totals.allocatedMinor) * 100, 2);
+          : roundHalfEven((consumed / totals.allocatedMinor) * 100);
 
       let status: DepartmentVarianceSummary['status'] = 'ON_TRACK';
       if (consumed > totals.allocatedMinor) {
@@ -644,7 +644,7 @@ export class BudgetingForecastEngine {
         ? totalConsumed > 0
           ? 100
           : 0
-        : roundHalfEven((totalConsumed / totalAllocatedMinor) * 100, 2);
+        : roundHalfEven((totalConsumed / totalAllocatedMinor) * 100);
 
     const alertsTriggered = this.listAlerts({ budgetId: plan.id }).length;
 
@@ -812,7 +812,7 @@ export class BudgetingForecastEngine {
     const avgMonthlyBurn = totalBurn / 12;
     const runwayMonths =
       avgMonthlyBurn > 0 && params.openingCashMinor > 0
-        ? roundHalfEven(params.openingCashMinor / avgMonthlyBurn, 1)
+        ? roundHalfEven(params.openingCashMinor / avgMonthlyBurn)
         : null;
 
     return {
