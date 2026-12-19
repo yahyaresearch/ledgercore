@@ -20,6 +20,7 @@ import { registerImportRoutes } from '../domain/import_engine.ts';
 import { registerLoansRoutes } from '../domain/loans_emi.ts';
 import { registerMultiEntityRoutes } from '../domain/multi_entity.ts';
 import { registerRecurringRoutes } from '../domain/recurring_engine.ts';
+import { registerReportBuilderRoutes } from '../domain/report_builder.ts';
 import { registerYearEndRoutes } from '../domain/year_end_close.ts';
 import { handleAccountingDepthRoutes } from './accounting_depth_routes.ts';
 import { handleAnomalyRoutes } from './anomaly_routes.ts';
@@ -278,7 +279,7 @@ function applySecurityHeaders(req: IncomingMessage, res: ServerResponse): void {
 function resolveResourceGroup(pathname: string): ResourceGroup | null {
   if (pathname.startsWith('/api/crm') || pathname.startsWith('/api/crud/contacts') || pathname.startsWith('/api/portal-tokens')) return 'crm';
   if (pathname.startsWith('/api/crm-ext/expenses') || pathname.startsWith('/api/crm-ext/bills')) return 'expenses';
-  if (pathname.startsWith('/api/statements') || pathname.startsWith('/api/audit') || pathname.startsWith('/api/dunning') || pathname.startsWith('/api/export') || pathname.startsWith('/api/anomalies') || pathname.startsWith('/api/report-center')) return 'reports';
+  if (pathname.startsWith('/api/statements') || pathname.startsWith('/api/audit') || pathname.startsWith('/api/dunning') || pathname.startsWith('/api/export') || pathname.startsWith('/api/anomalies') || pathname.startsWith('/api/report-center') || pathname.startsWith('/api/report-builder')) return 'reports';
   if (pathname.startsWith('/api/settings') || pathname.startsWith('/api/sync')) return 'settings';
   if (pathname.startsWith('/api/backup')) return 'backup';
   if (pathname.startsWith('/api/auth/users')) return 'users';
@@ -299,6 +300,12 @@ function resolveResourceGroup(pathname: string): ResourceGroup | null {
     pathname.startsWith('/api/inventory') ||
     pathname.startsWith('/api/procurement') ||
     pathname.startsWith('/api/depth') ||
+    pathname.startsWith('/api/import-engine') ||
+    pathname.startsWith('/api/recurring') ||
+    pathname.startsWith('/api/loans') ||
+    pathname.startsWith('/api/approvals') ||
+    pathname.startsWith('/api/year-end') ||
+    pathname.startsWith('/api/entities') ||
     pathname.startsWith('/api/crud')
   ) {
     return 'journals';
@@ -456,7 +463,8 @@ export function createLedgerHttpServer(ctx: LedgerCoreContext): Server {
       if (await registerLoansRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) return;
       if (await registerApprovalsRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
       if (await registerYearEndRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
-      if (await registerMultiEntityRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) return;
+      if (await registerMultiEntityRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
+      if (await registerReportBuilderRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), actorId)) return;
       if (await handleCrudRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson)) {
         return;
       }
