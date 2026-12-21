@@ -25,6 +25,7 @@ import { registerYearEndRoutes } from '../domain/year_end_close.ts';
 import { handleAccountingDepthRoutes } from './accounting_depth_routes.ts';
 import { handleAnomalyRoutes } from './anomaly_routes.ts';
 import { handleAssetsRoutes } from './assets_routes.ts';
+import { handleAdvancedFinanceRoutes } from './advanced_finance_routes.ts';
 import { handleAuthRoutes, parseCookieHeader, SESSION_COOKIE_NAME } from './auth_routes.ts';
 import { handleBackupRoutes } from './backup_routes.ts';
 import { handleBudgetRoutes } from './budget_routes.ts';
@@ -32,7 +33,9 @@ import { handleCostCenterRoutes } from './cost_center_routes.ts';
 import { handleCrudRoutes } from './crud_routes.ts';
 import { handleCrmRoutes } from './crm_routes.ts';
 import { handleCrmExtendedRoutes } from './crm_extended_routes.ts';
+import { handleErpExtensionsRoutes } from './erp_extensions_routes.ts';
 import { handleExportRoutes } from './export_routes.ts';
+import { handleGstExportRoutes } from './gst_export_routes.ts';
 import { handleFxAccrualRoutes } from './fx_accrual_routes.ts';
 import { handleIntegrationsRoutes } from './integrations_routes.ts';
 import { handleInventoryRoutes } from './inventory_routes.ts';
@@ -41,7 +44,9 @@ import { handlePayrollRoutes } from './payroll_routes.ts';
 import { handlePortalRoutes } from './portal_routes.ts';
 import { handleProcurementRoutes } from './procurement_routes.ts';
 import { handleReconcileExtendedRoutes } from './reconcile_routes.ts';
+import { handleReferenceRoutes } from './reference_routes.ts';
 import { handleReportBuilderRoutes } from './report_builder_routes.ts';
+import { handleRolesAndAdminRoutes } from './roles_routes.ts';
 import { handleSchedulerRoutes } from './scheduler_routes.ts';
 import { getAppSettings, handleSettingsRoutes } from './settings_routes.ts';
 import { handleSetupRoutes } from './setup_routes.ts';
@@ -279,8 +284,8 @@ function applySecurityHeaders(req: IncomingMessage, res: ServerResponse): void {
 function resolveResourceGroup(pathname: string): ResourceGroup | null {
   if (pathname.startsWith('/api/crm') || pathname.startsWith('/api/crud/contacts') || pathname.startsWith('/api/portal-tokens')) return 'crm';
   if (pathname.startsWith('/api/crm-ext/expenses') || pathname.startsWith('/api/crm-ext/bills')) return 'expenses';
-  if (pathname.startsWith('/api/statements') || pathname.startsWith('/api/audit') || pathname.startsWith('/api/dunning') || pathname.startsWith('/api/export') || pathname.startsWith('/api/anomalies') || pathname.startsWith('/api/report-center') || pathname.startsWith('/api/report-builder')) return 'reports';
-  if (pathname.startsWith('/api/settings') || pathname.startsWith('/api/sync')) return 'settings';
+  if (pathname.startsWith('/api/statements') || pathname.startsWith('/api/audit') || pathname.startsWith('/api/dunning') || pathname.startsWith('/api/export') || pathname.startsWith('/api/gst-export') || pathname.startsWith('/api/anomalies') || pathname.startsWith('/api/report-center') || pathname.startsWith('/api/report-builder')) return 'reports';
+  if (pathname.startsWith('/api/settings') || pathname.startsWith('/api/sync') || pathname.startsWith('/api/reference') || pathname.startsWith('/api/roles') || pathname.startsWith('/api/data-quality') || pathname.startsWith('/api/compliance-calendar') || pathname.startsWith('/api/erp') || pathname.startsWith('/api/finance')) return 'settings';
   if (pathname.startsWith('/api/backup')) return 'backup';
   if (pathname.startsWith('/api/auth/users')) return 'users';
   if (
@@ -421,7 +426,22 @@ export function createLedgerHttpServer(ctx: LedgerCoreContext): Server {
       if (await handleExportRoutes(req, res, method, pathname, parsedUrl, ctx.storage.getDatabase(), currentSession)) {
         return;
       }
+      if (await handleGstExportRoutes(req, res, method, pathname, parsedUrl, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
       if (await handleReportBuilderRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      if (await handleReferenceRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      if (await handleRolesAndAdminRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      if (await handleErpExtensionsRoutes(req, res, method, pathname, parsedUrl, readJsonBody, sendJson, ctx.storage.getDatabase(), currentSession)) {
+        return;
+      }
+      if (await handleAdvancedFinanceRoutes(req, res, method, pathname, readJsonBody, sendJson, currentSession)) {
         return;
       }
       if (await handleTemplateRoutes(req, res, method, pathname, readJsonBody, sendJson, ctx.storage.getDatabase())) {

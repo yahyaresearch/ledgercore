@@ -1,0 +1,175 @@
+{
+  "group": "operations",
+  "title": "Operations, Inventory, Projects & Payroll Screens",
+  "screens": [
+    {
+      "id": "inventory",
+      "title": "Inventory & COGS Valuation",
+      "route": "#inventory",
+      "whatItDoes": "Manages items, SKUs, HSN codes, units, reorder points, multi-warehouse balances, adjustments, transfers, and FIFO or weighted-average COGS valuation.",
+      "steps": [
+        "Create items with unique SKUs, HSN/SAC codes, valuation method, and reorder levels.",
+        "Record goods receipts, adjustments, or inter-warehouse transfers to update stock_ledger.",
+        "Review low-stock alerts regularly to trigger timely purchase orders.",
+        "Verify stock valuation reconciles to the Inventory control account on the Balance Sheet."
+      ],
+      "tips": [
+        "Negative stock is blocked by default to protect FIFO cost layer accuracy.",
+        "Sales invoices for inventory items post COGS journal entries automatically."
+      ],
+      "shortcuts": ["Ctrl+K: Inventory"]
+    },
+    {
+      "id": "procurement",
+      "title": "Procurement, POs & GRNs",
+      "route": "#procurement",
+      "whatItDoes": "Controls vendor purchasing from Purchase Order creation and approval through partial/full Goods Receipt Notes, three-way matching, and purchase returns.",
+      "steps": [
+        "Draft a Purchase Order specifying vendor, expected delivery date, items, and rates.",
+        "Approve the PO (requires ACCOUNTANT or ADMIN role).",
+        "Record GRNs against approved PO lines as shipments arrive.",
+        "Run three-way matching between PO, GRN, and vendor bill to spot quantity or rate variances."
+      ],
+      "tips": [
+        "GRN clearing holds unbilled inventory value until the vendor bill is matched and posted.",
+        "Print A4 or 80mm PO and GRN copies using the built-in template engine."
+      ],
+      "shortcuts": ["Ctrl+K: Procurement"]
+    },
+    {
+      "id": "payroll",
+      "title": "Payroll & Statutory Deductions",
+      "route": "#payroll",
+      "whatItDoes": "Processes monthly employee payroll with configurable salary structures, attendance/LOP pro-rata calculations, editable PF/ESI/PT statutory tables, payslip PDFs, and challan summaries.",
+      "steps": [
+        "Maintain employees and salary structures with fixed or percent-of-basic components.",
+        "Review statutory PF, ESI, and state professional tax rates before running payroll.",
+        "Enter attendance present days and LOP days, then preview net pay across all staff.",
+        "Lock and post the payroll run to create balanced salary and statutory liability entries."
+      ],
+      "tips": [
+        "Payroll data is strictly restricted to ADMIN and ACCOUNTANT roles and excluded from logs.",
+        "Locked runs cannot be edited directly; use counter-posting reversals for corrections."
+      ],
+      "shortcuts": ["Ctrl+K: Payroll"]
+    },
+    {
+      "id": "budgets",
+      "title": "Budgets & Variance Tracking",
+      "route": "#budgets",
+      "whatItDoes": "Creates annual or departmental budget plans, tracks budget-vs-actual variance lines, triggers threshold alerts, and drives 12-month cashflow forecasting.",
+      "steps": [
+        "Create a budget plan tied to a financial year or department.",
+        "Allocate monthly target amounts across revenue and expense accounts.",
+        "Review Budget vs Actual reports monthly to catch overspend early.",
+        "Adjust cashflow driver assumptions to simulate hiring or pricing scenarios."
+      ],
+      "tips": [
+        "Export budget variance sheets to CSV or PDF for board review packs.",
+        "Pair budgets with approval thresholds to prevent unapproved spend."
+      ],
+      "shortcuts": ["Ctrl+K: Budgets"]
+    },
+    {
+      "id": "assets",
+      "title": "Fixed Assets & Depreciation",
+      "route": "#assets",
+      "whatItDoes": "Maintains the fixed asset register, computes straight-line and written-down-value schedules, runs idempotent monthly depreciation postings, and handles asset disposals with gain/loss calculation.",
+      "steps": [
+        "Register each asset with purchase date, cost, salvage value, useful life, and method.",
+        "Preview the depreciation schedule across remaining periods.",
+        "Run monthly depreciation to post balanced entries automatically.",
+        "Record disposals to derecognize cost, accumulated depreciation, and net gain or loss."
+      ],
+      "tips": [
+        "Use the IT Act Block Depreciation view to reconcile Companies Act SLM against Income Tax WDV.",
+        "Idempotency keys prevent double-posting depreciation for the same month."
+      ],
+      "shortcuts": ["Ctrl+K: Fixed Assets"]
+    },
+    {
+      "id": "asset_tax",
+      "title": "IT Act Block Depreciation & Deferred Tax",
+      "route": "#asset_tax",
+      "whatItDoes": "Computes block-of-assets tax depreciation under Indian Income Tax rules, enforcing the 180-day half-year rule, Section 32(1)(iia) additional depreciation, STCG on block depletion, and DTL/DTA timing differences.",
+      "steps": [
+        "Select an asset block (e.g., Plant & Machinery 15%, Computers 40%, Buildings 10%).",
+        "Enter opening WDV, additions with put-to-use dates, and disposal proceeds.",
+        "Compare computed tax depreciation against book SLM depreciation to measure DTL or DTA."
+      ],
+      "tips": [
+        "Assets put to use for fewer than 180 days in the financial year receive half the applicable rate.",
+        "When disposal proceeds exceed the pool, closing WDV drops to zero and the excess is STCG."
+      ],
+      "shortcuts": ["Ctrl+K: Tax Depreciation"]
+    },
+    {
+      "id": "reconcile",
+      "title": "Bank Reconciliation",
+      "route": "#reconcile",
+      "whatItDoes": "Reconciles imported bank statement lines against posted book transactions using a two-column matcher, auto-matching rules, and difference summaries.",
+      "steps": [
+        "Upload or paste a bank statement CSV using the Bank Statement Parser.",
+        "Run auto-match by amount, date window, and UTR/reference.",
+        "Manually match remaining pairs or create adjusting entries for bank charges and interest.",
+        "Mark the period reconciled once the unexplained difference reaches zero."
+      ],
+      "tips": [
+        "Configure reusable Bank Rules for recurring rent, utility, and payment gateway fees.",
+        "Always check duplicate fingerprints before confirming a large import."
+      ],
+      "shortcuts": ["Ctrl+K: Bank Reconcile"]
+    },
+    {
+      "id": "bank_parser",
+      "title": "Multi-Bank Statement Parser",
+      "route": "#bank_parser",
+      "whatItDoes": "Parses CSV, TSV, and pipe-delimited exports from HDFC, ICICI, SBI, Axis, Kotak, and Yes Bank, normalizing Indian date formats, Dr/Cr columns, lakh/crore numbers, and payment channels.",
+      "steps": [
+        "Select a bank preset or keep Auto-Detect enabled.",
+        "Paste raw statement text or upload your bank CSV file.",
+        "Inspect extracted channels (UPI, NEFT, RTGS, IMPS, cheque), references, and duplicate counts."
+      ],
+      "tips": [
+        "Parentheses amounts such as (1,250.00) are interpreted accurately as negative outflows.",
+        "Review skipped lines for unexpected header banners or footer disclaimers."
+      ],
+      "shortcuts": ["Ctrl+K: Bank Parser"]
+    },
+    {
+      "id": "projects",
+      "title": "Projects & Timesheets",
+      "route": "#projects",
+      "whatItDoes": "Tracks project budgets, task progress, billable/non-billable timesheets, employee utilization, unbilled WIP, and gross margin across T&M and fixed-fee engagements.",
+      "steps": [
+        "Create a project with billing model, date range, budget hours, and default hourly rate.",
+        "Log and approve team timesheets and billable project expenses.",
+        "Review unbilled WIP lines ready for customer invoicing.",
+        "Monitor utilization percentages and budget overrun flags."
+      ],
+      "tips": [
+        "Timesheets exceeding 24 hours on a single row or outside the project date window are blocked.",
+        "Non-billable internal projects still track labor cost for accurate overhead visibility."
+      ],
+      "shortcuts": ["Ctrl+K: Projects"]
+    },
+    {
+      "id": "contracts",
+      "title": "AMC & Service Contracts",
+      "route": "#contracts",
+      "whatItDoes": "Manages annual maintenance contracts, retainers, warranties, and SLA subscriptions with billing schedules, renewal notice alerts, pro-rata deferred revenue recognition, and termination quotes.",
+      "steps": [
+        "Register contract term, total value, billing frequency, notice window, and auto-renew flag.",
+        "Inspect the generated billing schedule and monthly deferred revenue recognition table.",
+        "Review renewal alerts inside the notice window before contracts expire or auto-renew.",
+        "Compute exact pro-rata earned value and refund/balance quotes on early termination."
+      ],
+      "tips": [
+        "The final month of the deferred revenue schedule absorbs rounding remainders for zero drift.",
+        "Track SLA response hours alongside contract value to evaluate renewal profitability."
+      ],
+      "shortcuts": ["Ctrl+K: Contracts"]
+    }
+  ]
+}
+

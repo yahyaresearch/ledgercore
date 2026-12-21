@@ -1,0 +1,167 @@
+{
+  "group": "admin",
+  "title": "Settings, Administration, Templates & Help Screens",
+  "screens": [
+    {
+      "id": "settings",
+      "title": "Business Settings & Danger Zone",
+      "route": "#settings",
+      "whatItDoes": "Stores legal name, logo (PNG/JPG up to 300KB), address, GSTIN, PAN, base currency, fiscal year, invoice series prefix, and default paper size (A4 or 80mm). Houses Clear Workspace inside Danger Zone.",
+      "steps": [
+        "Keep legal name, address, GSTIN, and logo up to date so printed bills stay compliant.",
+        "Configure invoice numbering prefix, padding, and fiscal year reset rule.",
+        "Use Danger Zone strictly when resetting a test workspace (ADMIN only, typed confirmation required)."
+      ],
+      "tips": [
+        "All settings load locally from SQLite and work seamlessly offline.",
+        "Changes take effect immediately on newly generated PDFs and thermal prints."
+      ],
+      "shortcuts": ["G then S: Go to Settings"]
+    },
+    {
+      "id": "users",
+      "title": "User Management",
+      "route": "#users",
+      "whatItDoes": "Allows ADMIN accounts to create team members, assign roles (ADMIN, ACCOUNTANT, SALES, VIEWER), disable departed users, and enforce password rules.",
+      "steps": [
+        "Click Add User and assign the least-privilege role required.",
+        "Require minimum 8-character passwords for every account.",
+        "Disable accounts immediately when staff leave rather than sharing credentials."
+      ],
+      "tips": [
+        "Five consecutive failed logins trigger a 15-minute lockout automatically.",
+        "Every user action is stamped with their user ID in structured logs."
+      ],
+      "shortcuts": ["Ctrl+K: Users"]
+    },
+    {
+      "id": "roles_editor",
+      "title": "Roles & Permission Matrix",
+      "route": "#roles",
+      "whatItDoes": "Displays every fine-grained permission grouped by module, lets admins clone system roles into custom profiles, toggle whole groups, and preview permission diffs before saving.",
+      "steps": [
+        "Select a system or custom role from the dropdown.",
+        "Use the search box or module toggles to inspect or adjust privileges.",
+        "Clone a system role to create a tailored access profile without affecting defaults."
+      ],
+      "tips": [
+        "System roles are immutable to guarantee a safe baseline recovery path.",
+        "Use the diff preview endpoint before committing sensitive admin permission changes."
+      ],
+      "shortcuts": ["Ctrl+K: Roles"]
+    },
+    {
+      "id": "backup",
+      "title": "Backup & Restore",
+      "route": "#backup",
+      "whatItDoes": "Creates hot SQLite backups with optional AES-256-GCM passphrase encryption and restores safely after running PRAGMA integrity_check and saving an automatic pre-restore backup.",
+      "steps": [
+        "Open Backup & Restore as ADMIN.",
+        "Click Download Backup and supply a strong passphrase for off-site storage.",
+        "Before restoring an older snapshot, verify the timestamp and retain the automatic safety backup."
+      ],
+      "tips": [
+        "Never overwrite the live database file manually while the server is running.",
+        "Test restoring a backup periodically on a spare machine to verify recovery readiness."
+      ],
+      "shortcuts": ["Ctrl+K: Backup"]
+    },
+    {
+      "id": "data_quality",
+      "title": "Data Quality Scanner",
+      "route": "#data-quality",
+      "whatItDoes": "Scans active masters and transactions for missing GSTINs, missing HSN/SAC codes, stale draft journals, and negative inventory balances with actionable fix guidance.",
+      "steps": [
+        "Run Scan before monthly GST filing or year-end closing.",
+        "Filter by Critical, Warning, or Info severity.",
+        "Fix critical inventory and tax exceptions first."
+      ],
+      "tips": [
+        "Zero critical issues is a recommended gate before locking any accounting period.",
+        "Re-run the scan after bulk CSV imports."
+      ],
+      "shortcuts": ["Ctrl+K: Data Quality"]
+    },
+    {
+      "id": "coa_templates",
+      "title": "Industry COA Templates",
+      "route": "#coa-templates",
+      "whatItDoes": "Provides ready-to-apply Chart of Accounts packs tailored for Trading, Manufacturing, Retail/FMCG, SaaS/IT, Healthcare, Construction, Logistics, Clinics, Schools, Real Estate, and NGOs.",
+      "steps": [
+        "Preview the account list and Schedule III grouping for your industry.",
+        "Click Apply Template as ADMIN to insert missing accounts atomically.",
+        "Existing accounts with matching codes are preserved safely via INSERT OR IGNORE."
+      ],
+      "tips": [
+        "You can apply a template safely even after adding custom accounts.",
+        "CLI users can run node bin/ledgercore.ts apply-coa-template --id=<id>."
+      ],
+      "shortcuts": ["Ctrl+K: COA Templates"]
+    },
+    {
+      "id": "template_gallery",
+      "title": "Print Template Gallery & Editor",
+      "route": "#templates",
+      "whatItDoes": "Offers 30 built-in document presets across invoices, quotations, receipts, credit notes, POs, GRNs, payslips, statements, delivery challans, and proforma invoices in A4 and 80mm thermal layouts.",
+      "steps": [
+        "Filter presets by document type and paper size.",
+        "Click Clone & Customize to make an editable copy.",
+        "Toggle sections, font sizes, accents, QR display, and footer terms with live preview."
+      ],
+      "tips": [
+        "Built-in defaults remain read-only so you can always reset cleanly.",
+        "80mm thermal presets automatically optimize column widths and omit heavy footer blocks."
+      ],
+      "shortcuts": ["Ctrl+K: Templates"]
+    },
+    {
+      "id": "sync",
+      "title": "Offline Sync & Conflict Resolution",
+      "route": "#sync",
+      "whatItDoes": "Shows queued outbox mutations, last sync checkpoint, retry status, and any conflicts recorded during last-write-wins synchronization with Supabase.",
+      "steps": [
+        "Leave Supabase URL and key blank to operate 100% locally with zero errors.",
+        "When cloud sync is enabled, monitor pending outbox counts from the topbar pill.",
+        "Inspect and resolve any flagged conflicts inside the Conflicts tab."
+      ],
+      "tips": [
+        "Password hashes, session tokens, and portal tokens are never queued for sync.",
+        "Sync retries automatically with exponential backoff when connectivity returns."
+      ],
+      "shortcuts": ["Ctrl+K: Sync"]
+    },
+    {
+      "id": "help_center",
+      "title": "Help Center & Onboarding Tour",
+      "route": "#help",
+      "whatItDoes": "Provides fully offline, searchable operational guides, first-run onboarding walkthroughs, and keyboard shortcut references.",
+      "steps": [
+        "Search any workflow keyword inside the Help Center.",
+        "Launch the step-by-step Onboarding Tour when training new staff.",
+        "Press ? anywhere in the application to open the Keyboard Shortcuts dialog."
+      ],
+      "tips": [
+        "All help documentation ships locally with the app so no internet access is required.",
+        "Refer to docs/TAX_NOTES.md and docs/SECURITY.md for compliance details."
+      ],
+      "shortcuts": ["?: Shortcuts Dialog", "Esc: Close Modal"]
+    },
+    {
+      "id": "cli",
+      "title": "LedgerCore CLI Operations",
+      "route": "bin/ledgercore.ts",
+      "whatItDoes": "Offers headless administration commands for automated backups, integrity verification, double-entry chain checks, user listing, COA seeding, data quality scans, and audit pack generation.",
+      "steps": [
+        "Run node bin/ledgercore.ts health to verify SQLite integrity and table counts.",
+        "Schedule node bin/ledgercore.ts backup --out=./backups via cron or Task Scheduler.",
+        "Run node bin/ledgercore.ts verify-chain to confirm posted debits equal credits."
+      ],
+      "tips": [
+        "Pass --db=<path> to inspect a backup copy without touching production data.",
+        "Non-zero exit codes integrate cleanly with monitoring scripts."
+      ],
+      "shortcuts": ["node bin/ledgercore.ts help"]
+    }
+  ]
+}
+

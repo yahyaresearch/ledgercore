@@ -1,41 +1,35 @@
 # LedgerCore Deployment Guide
 
 ## Requirements
-- Node.js 24+ (uses built-in `node:sqlite` and native TypeScript execution; zero runtime npm dependencies).
+- Node.js 24+ (uses built-in `node:sqlite` and erasable TypeScript execution).
+- Zero runtime npm dependencies are required.
 
-## Local / Bare-Metal
+## Environment Variables
+| Variable | Purpose | Default |
+|---|---|---|
+| `PORT` | HTTP server port | `4173` |
+| `HOST` | Bind interface | `127.0.0.1` |
+| `LEDGERCORE_DB_PATH` | SQLite database file path | `./data/ledgercore.sqlite` |
+| `DEMO` | Set to `1` only for non-production demo seeding | unset (off) |
+| `SUPABASE_URL` | Optional Supabase project URL for cloud sync | unset (local-only) |
+| `SUPABASE_KEY` | Optional Supabase API key for cloud sync | unset (local-only) |
+
+## Starting Locally
 ```bash
-cp .env.example .env
-npm test
-node src/main.ts
+npm start
 ```
+On first launch, open the URL shown in the terminal and complete the Initial Business Setup wizard.
 
-## Docker
+## CLI Operations
 ```bash
-docker compose up -d --build
-```
-Healthcheck endpoint: `GET /api/health` (returns `{ "status": "ok" }` with no auth).
-
-## Systemd Unit Example (`/etc/systemd/system/ledgercore.service`)
-```ini
-[Unit]
-Description=LedgerCore Accounting Server
-After=network.target
-
-[Service]
-Type=simple
-User=ledgercore
-WorkingDirectory=/opt/ledgercore
-EnvironmentFile=/opt/ledgercore/.env
-ExecStart=/usr/bin/node /opt/ledgercore/src/main.ts
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
+node bin/ledgercore.ts health
+node bin/ledgercore.ts verify-chain
+node bin/ledgercore.ts backup --out=./backups
+node bin/ledgercore.ts data-quality
+node bin/ledgercore.ts list-coa-templates
 ```
 
-## Supabase Sync (Optional)
-1. Apply all SQL files in `supabase/migrations/` in order.
-2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `.env` or Settings.
-3. Leave them empty to run 100% offline.
-
+## Backups & Maintenance
+- Schedule regular runs of `node bin/ledgercore.ts backup` or use the built-in Settings > Backup screen.
+- Periodically verify double-entry integrity using `node bin/ledgercore.ts verify-chain`.
+- Before upgrading versions, take a backup and keep a copy outside the application directory.

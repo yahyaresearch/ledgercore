@@ -1,0 +1,167 @@
+{
+  "group": "compliance",
+  "title": "Tax, Compliance, Collections & Forecasting Screens",
+  "screens": [
+    {
+      "id": "gst_center",
+      "title": "GST Compliance & Export Center",
+      "route": "#gst-center",
+      "whatItDoes": "Centralizes GSTR-1 and GSTR-3B preparation with multi-format downloads including portal JSON, Excel XLSX workbooks, Tally XML vouchers, CSV summaries, and complete ZIP audit packs.",
+      "steps": [
+        "Choose the filing month using the period picker.",
+        "Validate GSTINs, place of supply, and HSN/SAC completeness using Data Quality.",
+        "Download the format needed for filing, auditor review, or Tally import."
+      ],
+      "tips": [
+        "Only ADMIN and ACCOUNTANT users can generate GST export packs.",
+        "Keep a copy of each filed ZIP pack inside your permanent archive folder."
+      ],
+      "shortcuts": ["Ctrl+K: GST Center"]
+    },
+    {
+      "id": "einvoice_eway",
+      "title": "e-Invoice (INV-01) & e-Way Bill Workbench",
+      "route": "#einvoice_eway",
+      "whatItDoes": "Validates and builds NIC-compliant INV-01 e-Invoice JSON and e-Way Bill Part A/B payloads offline, including mandatory threshold checks and distance-based validity calculations.",
+      "steps": [
+        "Enter or load seller, buyer, pincode, and line-item HSN details.",
+        "Resolve any validation checklist warnings (GSTIN, HSN length, vehicle format).",
+        "Use the validity calculator with road distance and ODC toggle before dispatch."
+      ],
+      "tips": [
+        "Regular cargo grants 1 day per 200 km; ODC cargo grants 1 day per 20 km.",
+        "Inter-state supplies above Rs. 50,000 generally require an e-Way Bill."
+      ],
+      "shortcuts": ["Ctrl+K: e-Invoice"]
+    },
+    {
+      "id": "tds_reports",
+      "title": "TDS Deductions, Challans & Returns",
+      "route": "#tds_reports",
+      "whatItDoes": "Tracks section-wise TDS deductions (194C, 194J, 194I, 194H, 194Q, etc.), higher no-PAN rates, challan deposits, Form 26Q exports, and Form 16A style deductee certificates.",
+      "steps": [
+        "Verify vendor PAN presence so standard vs higher no-PAN rates apply correctly.",
+        "Record monthly challan deposits by the 7th of the following month.",
+        "Map deductions to challans and export Form 26Q CSV at quarter end."
+      ],
+      "tips": [
+        "Lower-deduction certificate rates can override section defaults per deductee.",
+        "Use the Compliance Calendar to track TDS deposit and quarterly filing deadlines."
+      ],
+      "shortcuts": ["Ctrl+K: TDS"]
+    },
+    {
+      "id": "hsn_lookup",
+      "title": "HSN & SAC Reference Lookup",
+      "route": "#hsn_lookup",
+      "whatItDoes": "Provides fast offline search across goods (HSN) and services (SAC) codes with default GST rate slabs, chapters, and standard UQC units.",
+      "steps": [
+        "Type a code prefix, chapter number, or keyword in the search box.",
+        "Filter by HSN (goods) or SAC (services) and rate slab.",
+        "Copy the verified code into your item master or invoice line."
+      ],
+      "tips": [
+        "Always confirm special exemptions or rate notifications with your CA.",
+        "4 to 8 digit codes are validated by the e-Invoice builder."
+      ],
+      "shortcuts": ["Ctrl+K: HSN Lookup"]
+    },
+    {
+      "id": "collections",
+      "title": "Collections & Receivables Queue",
+      "route": "#collections",
+      "whatItDoes": "Ranks overdue customer invoices across aging buckets (current, 1-30, 31-60, 61-90, 90+ days) with priority tiers and suggested collection actions.",
+      "steps": [
+        "Start with critical 90+ day accounts and high-balance 61-90 day balances.",
+        "Send localized reminder templates in English, Hindi, or Marathi.",
+        "Escalate chronic overdue accounts to Credit Control hold."
+      ],
+      "tips": [
+        "Consistent pre-due reminders reduce average DSO significantly.",
+        "Pair overdue tracking with sales commission clawback windows."
+      ],
+      "shortcuts": ["Ctrl+K: Collections"]
+    },
+    {
+      "id": "credit_control",
+      "title": "Customer Credit Control",
+      "route": "#credit_control",
+      "whatItDoes": "Enforces customer credit limits, tracks total and projected exposure, computes A-D credit risk scores, and logs approved manual overrides.",
+      "steps": [
+        "Set credit limit, payment terms, grace window, and max overdue days per customer.",
+        "Review exposure utilization percentages before approving large sales orders.",
+        "Document business justification whenever granting an admin credit hold override."
+      ],
+      "tips": [
+        "Accounts above 85% utilization show a WARNING badge before hitting full HOLD.",
+        "Credit risk scores factor in utilization, average days late, and disputed invoices."
+      ],
+      "shortcuts": ["Ctrl+K: Credit Control"]
+    },
+    {
+      "id": "cash_forecast",
+      "title": "Cash Flow Forecast & Runway",
+      "route": "#cash_forecast",
+      "whatItDoes": "Projects opening cash, recurring inflows, variable and fixed outflows, net change, and closing balances across up to 60 months with safety-buffer breach alerts.",
+      "steps": [
+        "Confirm opening cash balance and monthly recurring revenue.",
+        "Adjust growth rate, variable expense ratio, and safety buffer threshold.",
+        "Inspect highlighted breach months and runway projections."
+      ],
+      "tips": [
+        "Maintain at least 3 months of fixed expenses as your safety buffer.",
+        "Model scheduled tax deposits and loan repayments as one-off outflows."
+      ],
+      "shortcuts": ["Ctrl+K: Cash Forecast"]
+    },
+    {
+      "id": "commissions",
+      "title": "Sales Commissions & Clawbacks",
+      "route": "#commissions",
+      "whatItDoes": "Calculates rep commissions under flat, progressive tiered, cliff accelerator, or margin-share models, with credit-note/overdue clawbacks and recoverable draw adjustments.",
+      "steps": [
+        "Choose the active commission plan and eligible sales window.",
+        "Verify split credit percentages on shared deals.",
+        "Inspect invoice-level allocation and any clawback deductions before payout approval."
+      ],
+      "tips": [
+        "Margin-share plans protect profitability by paying only on positive gross margin.",
+        "Aggregate tiered commissions allocate back to each invoice so totals match to the paise."
+      ],
+      "shortcuts": ["Ctrl+K: Commissions"]
+    },
+    {
+      "id": "audit_pack",
+      "title": "Audit Pack & Integrity Checks",
+      "route": "#audit_pack",
+      "whatItDoes": "Runs automated pre-audit checks across trial balance equilibrium, unposted drafts, sales invoice tax completeness, vendor bills, and backup readiness.",
+      "steps": [
+        "Choose the audit start and end dates.",
+        "Review each section badge (ok, warning, error) and expand exceptions.",
+        "Export the structured markdown summary for your external auditor."
+      ],
+      "tips": [
+        "Pair Audit Pack with the SHA-256 hash-chain verifier for tamper-evident assurance.",
+        "Resolve all ERROR findings before locking a fiscal year."
+      ],
+      "shortcuts": ["Ctrl+K: Audit Pack"]
+    },
+    {
+      "id": "fx_accruals",
+      "title": "FX Rates & Accrual Schedules",
+      "route": "#fx",
+      "whatItDoes": "Maintains foreign exchange rate tables, previews and posts unrealized FX revaluations, and automates recurring accrual entries.",
+      "steps": [
+        "Update closing FX rates for active foreign currencies at month end.",
+        "Preview unrealized gain/loss impact before posting revaluation journals.",
+        "Schedule monthly accruals for rent, interest, or unbilled services."
+      ],
+      "tips": [
+        "FX revaluation uses balanced double-entry postings directly against FX gain/loss accounts.",
+        "Keep base currency consistent across all entities before running consolidation."
+      ],
+      "shortcuts": ["Ctrl+K: FX"]
+    }
+  ]
+}
+

@@ -1,0 +1,101 @@
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  background-color: #f4f7fc;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(29, 95, 180, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 100% 100%, rgba(79, 70, 229, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 100% 0%, rgba(20, 184, 166, 0.10) 0%, transparent 40%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.wizard-card {
+  max-width: 720px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.wizard-step.active {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wizard-step.done {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.strength-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.strength-bar > span {
+  display: block;
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+@media (max-width: 640px) {
+  .wizard-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+

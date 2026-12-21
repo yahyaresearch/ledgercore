@@ -1,0 +1,177 @@
+{
+  "group": "core",
+  "title": "Core Accounting & Overview Screens",
+  "screens": [
+    {
+      "id": "overview",
+      "title": "Overview Dashboard",
+      "route": "#overview",
+      "whatItDoes": "Provides a live executive snapshot of cash position, accounts receivable, accounts payable, monthly revenue, operating expenses, and compliance readiness. Every KPI reads directly from local SQLite so it opens instantaneously even offline.",
+      "steps": [
+        "Review the top KPI cards to spot net cash, overdue receivables, and pending approvals.",
+        "Inspect revenue vs expense trend charts and filter by current month, quarter, or financial year.",
+        "Check the sync status pill in the topbar to confirm whether changes are local-only or queued for cloud sync.",
+        "Click any alert card to drill directly into the underlying exceptions queue."
+      ],
+      "tips": [
+        "Use Ctrl+K to jump straight to any module without using the mouse.",
+        "Toggle compact table density inside Appearance settings when working on laptops."
+      ],
+      "shortcuts": ["Ctrl+K: Command Palette", "G then O: Go to Overview"]
+    },
+    {
+      "id": "accounts",
+      "title": "Chart of Accounts",
+      "route": "#accounts",
+      "whatItDoes": "Defines the complete double-entry hierarchy of Assets, Liabilities, Equity, Revenue, and Expenses. Accounts carry normal balance metadata, parent group codes, and optional GST/TDS tax mappings.",
+      "steps": [
+        "Open Chart of Accounts to inspect active groups and account balances.",
+        "For new installations, apply an industry template from COA Templates to seed accounts in one atomic transaction.",
+        "Create custom ledger accounts with unique 4-digit codes following the 1000-5999 numbering scheme.",
+        "Deactivate unused accounts rather than deleting any account with posted journal history."
+      ],
+      "tips": [
+        "Keep tax control accounts (Input/Output CGST, SGST, IGST) separate from operating revenue and expenses.",
+        "Use parent codes consistently so Balance Sheet and P&L subtotals roll up cleanly."
+      ],
+      "shortcuts": ["G then A: Go to Accounts"]
+    },
+    {
+      "id": "journals",
+      "title": "Double-Entry Journals",
+      "route": "#journals",
+      "whatItDoes": "Records manual adjusting, opening, accrual, depreciation, and correction entries. Strict validation ensures total debits equal total credits in integer minor units before posting.",
+      "steps": [
+        "Select a posting date that falls within an open fiscal period.",
+        "Add two or more lines selecting ledger account, debit or credit amount, and optional cost center.",
+        "Enter a clear narration explaining why the entry is being recorded for future audits.",
+        "Save as Draft for review or Post permanently to update the trial balance and statements."
+      ],
+      "tips": [
+        "Posted journals are immutable. Always correct errors using a counter-posting reversal entry.",
+        "Use the Data Quality Scanner before month-end close to find stale draft journals."
+      ],
+      "shortcuts": ["Ctrl+S: Save Draft", "Esc: Close Dialog"]
+    },
+    {
+      "id": "crm",
+      "title": "Customers, Vendors & Leads",
+      "route": "#crm",
+      "whatItDoes": "Maintains master party records including billing/shipping addresses, GSTIN, PAN, state code, payment terms, and contact details. Drives automatic GST tax splitting and aging reports.",
+      "steps": [
+        "Add customer or vendor records with accurate 15-character GSTIN and state code.",
+        "Configure default credit limit and payment terms under Credit Control for B2B buyers.",
+        "Track prospective deals across pipeline stages before converting won leads to customers.",
+        "Verify missing GSTIN flags periodically in Data Quality."
+      ],
+      "tips": [
+        "Accurate state codes determine whether invoices split into CGST+SGST or IGST.",
+        "Portal links let buyers view statements and invoices without touching your internal dashboard."
+      ],
+      "shortcuts": ["G then C: Go to Customers"]
+    },
+    {
+      "id": "invoices",
+      "title": "Quotes & Tax Invoices",
+      "route": "#invoices",
+      "whatItDoes": "Manages the full sales cycle from quotation to posted GST tax invoice, receipt collection, and credit notes. Automatically generates sequential invoice numbers protected against concurrent duplicates.",
+      "steps": [
+        "Pick the customer, invoice date, due date, and place of supply.",
+        "Add line items with HSN/SAC code, quantity, unit price, discount, and GST rate.",
+        "Verify automatic CGST+SGST vs IGST tax summary and round-off line.",
+        "Post the invoice to record receivables, revenue, tax liability, and COGS (for inventory items).",
+        "Print or export as A4 Classic, A4 Modern, or 80mm thermal receipt."
+      ],
+      "tips": [
+        "Issue credit notes against posted invoices instead of editing or deleting historical tax bills.",
+        "Use the e-Invoice workbench to validate NIC INV-01 JSON payloads before portal upload."
+      ],
+      "shortcuts": ["G then I: Go to Invoices"]
+    },
+    {
+      "id": "expenses",
+      "title": "Expenses & Vendor Bills",
+      "route": "#expenses",
+      "whatItDoes": "Captures supplier invoices, employee expense claims, TDS deductions, and payable aging. Links directly with three-way matching against purchase orders and goods receipts.",
+      "steps": [
+        "Enter the vendor, supplier bill number, issue date, and line items.",
+        "Select applicable TDS section (such as 194C, 194J, or 194I) when thresholds apply.",
+        "Attach receipt metadata and verify policy compliance for employee claims.",
+        "Approve and post the bill to recognize input GST credit, expense, and payable balance."
+      ],
+      "tips": [
+        "Expense policy checks flag missing receipts, weekend claims, duplicate amounts, and daily cap overruns.",
+        "Reconcile vendor bills against GSTR-2B monthly to protect eligible input tax credit."
+      ],
+      "shortcuts": ["G then E: Go to Expenses"]
+    },
+    {
+      "id": "receipts",
+      "title": "Payments & Receipts",
+      "route": "#receipts",
+      "whatItDoes": "Records incoming customer collections and outgoing vendor settlements across cash, bank transfer, NEFT, RTGS, IMPS, UPI, cheque, and card channels.",
+      "steps": [
+        "Select the party and target cash or bank ledger account.",
+        "Allocate payment amounts across one or more open invoices or bills.",
+        "Capture the UTR, cheque number, or UPI transaction reference for reconciliation.",
+        "Post the receipt and print or email a payment confirmation."
+      ],
+      "tips": [
+        "Entering exact UTR references drastically improves automatic bank statement matching.",
+        "Unapplied customer advances sit cleanly in current liabilities until adjusted against invoices."
+      ],
+      "shortcuts": ["Ctrl+K: Quick Allocate"]
+    },
+    {
+      "id": "credit_notes",
+      "title": "Credit Notes & Sales Returns",
+      "route": "#credit_notes",
+      "whatItDoes": "Issues formal GST-compliant credit notes for returned goods, pricing adjustments, or cancelled services without altering the original posted invoice.",
+      "steps": [
+        "Link the credit note directly to the original tax invoice.",
+        "Specify the lines, quantities, and tax rates being reversed.",
+        "Confirm the total does not exceed the original invoice balance.",
+        "Post to reverse revenue, output tax, and customer receivable balances."
+      ],
+      "tips": [
+        "Credit notes appear in the CDNR section of GSTR-1 exports automatically.",
+        "Returned inventory items should be adjusted back into the stock ledger separately if restocked."
+      ],
+      "shortcuts": ["Esc: Cancel Draft"]
+    },
+    {
+      "id": "reports",
+      "title": "Financial Reports & Audit Center",
+      "route": "#reports",
+      "whatItDoes": "Delivers Trial Balance, Profit & Loss, Balance Sheet, Day Book, Cash Book, General Ledger, aging summaries, cost-center P&L, and custom report builder exports.",
+      "steps": [
+        "Choose a report from the catalog grouped by module.",
+        "Apply date range, entity, cost center, or party filters.",
+        "Inspect column totals and drill into underlying rows.",
+        "Export cleanly as CSV (formula-injection protected), PDF, or Excel XLSX."
+      ],
+      "tips": [
+        "Run the Audit Pack at quarter-end to bundle Trial Balance, draft checks, and tax completeness.",
+        "Large CSV and PDF exports stream safely and record every download in export_log."
+      ],
+      "shortcuts": ["G then R: Go to Reports"]
+    },
+    {
+      "id": "ratios",
+      "title": "Financial Ratio Analysis",
+      "route": "#ratios",
+      "whatItDoes": "Calculates liquidity, leverage, profitability, and working-capital efficiency ratios including Current Ratio, Quick Ratio, Debt-to-Equity, Gross/Net Margins, ROE, ROA, DSO, DIO, DPO, and Cash Conversion Cycle.",
+      "steps": [
+        "Select the reporting period for financial statement inputs.",
+        "Review benchmark status badges (healthy, watch, or risk) across all four categories.",
+        "Compare cash conversion cycle trends against target collection terms."
+      ],
+      "tips": [
+        "Divide-by-zero conditions are safely reported as N/A rather than misleading numbers.",
+        "Lowering DSO directly improves cash runway without raising external capital."
+      ],
+      "shortcuts": ["Ctrl+K: Ratios"]
+    }
+  ]
+}
+
